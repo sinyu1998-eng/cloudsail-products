@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html data-page-node-id="Aeo6MhFo3fIjoQtlJ8psTV" lang="zh-CN">
+<head data-page-node-id="a82QP6pkqlMzGPM9tyFODE">
+
+<meta data-page-node-id="kS4s5K6RMhlh3tQ1U6K4x8" charset="utf-8">
+<meta data-page-node-id="sl5yWiK30G5e0Vk45TsXlx" content="width=device-width, initial-scale=1" name="viewport">
+<title data-page-node-id="O3A9M5fRvZcWtyYpPVDSPr" data-pnid-children="ikCLjJTvvYHAsf3UxbPknb">云帆 RD-07 — 机器狗巡检控制台</title>
+<link data-page-node-id="Rpsc7HhHr0JHZ4g6Z6rwJD" href="https://fonts.googleapis.com" rel="preconnect">
+<link data-page-node-id="N3kBNqFII9YYCW8GH0VBXr" crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link data-page-node-id="SRen85sNmX8uaALo5TDEcI" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style data-page-node-id="RjcAKhVlfD9NC3YOnc1Hdw" data-pnid-children="CG7FVTrGKCiZsBWAUcorkp">
+/* 机器狗控制台：工业实用方向，仓库平面图为主视图，密信息遥测右栏。 */
+:root{
+  --bg:#0a0f12;--surface:#111a1f;--surface-2:#162329;--surface-3:#1c2b33;
+  --text:#e9f0ee;--muted:#93a5a6;--faint:#5d7375;--accent:#c9f53d;--accent-ink:#0a0f12;
+  --border:rgba(233,240,238,.12);--border-2:rgba(233,240,238,.26);
+  --up:#ff6b63;--down:#4ade9b;--warn:#f0b45b;
+  --font-d:"Chakra Petch","Noto Sans SC",sans-serif;
+  --font-b:"Noto Sans SC","IBM Plex Sans",sans-serif;
+  --font-m:"IBM Plex Mono",monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:
+  radial-gradient(50rem 34rem at 4% -8%,rgba(201,245,61,.08),transparent 62%),
+  radial-gradient(46rem 40rem at 100% 100%,rgba(30,90,110,.18),transparent 60%),var(--bg);
+  color:var(--text);font-family:var(--font-b);font-size:13px;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--font-m);font-variant-numeric:tabular-nums}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+
+header{display:flex;align-items:center;gap:20px;height:64px;padding:0 24px;
+  border-bottom:1px solid var(--border);background:rgba(10,15,18,.9);position:sticky;top:0;z-index:20;
+  backdrop-filter:blur(12px)}
+.brand{font-family:var(--font-d);font-weight:700;font-size:22px;letter-spacing:-.04em;white-space:nowrap}
+.brand i{font-style:normal;color:var(--accent)}
+.brand small{display:block;font-family:var(--font-m);font-size:9px;letter-spacing:.14em;color:var(--faint);font-weight:400}
+.scenes{display:flex;gap:4px;margin-left:18px}
+.scene{min-height:34px;padding:0 14px;border:1px solid var(--border);font-family:var(--font-m);
+  font-size:10px;color:var(--muted);letter-spacing:.06em;transition:all .18s ease-out}
+.scene:hover{color:var(--text);border-color:var(--border-2)}
+.scene[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:16px;font-family:var(--font-m);font-size:10px;color:var(--muted)}
+.hdr-right .ok{display:flex;align-items:center;gap:7px;color:var(--accent)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(201,245,61,.14);
+  animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.4}}
+
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr) 270px;gap:0;min-height:calc(100vh - 64px)}
+.col-l,.col-r{padding:20px}
+.col-l{border-right:1px solid var(--border)}
+.col-r{border-left:1px solid var(--border)}
+.col-c{padding:20px 24px;min-width:0}
+h3{font-family:var(--font-m);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--faint);margin:0 0 12px}
+
+/* 左栏：任务与设备 */
+.device-card{padding:14px;border:1px solid var(--border-2);background:var(--surface);position:relative}
+.device-card::before,.device-card::after{content:"";position:absolute;width:9px;height:9px;
+  border:1px solid var(--accent);border-style:solid}
+.device-card::before{left:-1px;top:-1px;border-width:1px 0 0 1px}
+.device-card::after{right:-1px;bottom:-1px;border-width:0 1px 1px 0}
+.device-card .name{font-family:var(--font-d);font-weight:700;font-size:20px;letter-spacing:-.03em}
+.device-card .sn{font-family:var(--font-m);font-size:9px;color:var(--faint);margin-top:2px}
+.device-card .st{display:flex;justify-content:space-between;margin-top:12px;padding-top:10px;
+  border-top:1px dashed var(--border);font-family:var(--font-m);font-size:10px;color:var(--muted)}
+.device-card .st b{color:var(--accent);font-weight:500}
+.task{padding:11px 0;border-bottom:1px dashed var(--border)}
+.task .r{display:flex;justify-content:space-between;gap:8px;font-size:11px}
+.task .r b{font-weight:500}
+.task .r span{font-family:var(--font-m);font-size:9px;color:var(--faint)}
+.bar{height:3px;background:var(--surface-3);margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.legend{display:flex;flex-direction:column;gap:8px;font-family:var(--font-m);font-size:10px;color:var(--muted)}
+.legend div{display:flex;align-items:center;gap:9px}
+.sq{width:9px;height:9px;flex:none;border:1px solid var(--border-2)}
+.sq.a{background:var(--accent);border-color:var(--accent)}
+.sq.b{background:var(--warn);border-color:var(--warn)}
+.sq.c{background:var(--up);border-color:var(--up)}
+
+/* 中栏：仓库平面图 */
+.map-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.map-head h2{margin:0;font-family:var(--font-d);font-weight:600;font-size:26px;letter-spacing:-.035em}
+.map-head p{margin:5px 0 0;font-family:var(--font-m);font-size:10px;color:var(--faint)}
+.map{position:relative;aspect-ratio:16/9;min-height:340px;border:1px solid var(--border-2);
+  background:
+    repeating-linear-gradient(90deg,transparent 0 40px,rgba(233,240,238,.035) 40px 41px),
+    repeating-linear-gradient(0deg,transparent 0 40px,rgba(233,240,238,.035) 40px 41px),
+    radial-gradient(30rem 20rem at 50% 40%,rgba(40,100,110,.16),transparent 70%),var(--surface);
+  overflow:hidden}
+.zone{position:absolute;border:1px dashed rgba(233,240,238,.18);display:flex;align-items:flex-start;padding:6px;
+  font-family:var(--font-m);font-size:9px;color:var(--faint);letter-spacing:.08em}
+.z1{left:4%;top:7%;width:26%;height:38%}
+.z2{left:34%;top:7%;width:28%;height:38%}.z3{left:66%;top:7%;width:30%;height:38%}
+.z4{left:4%;top:52%;width:42%;height:41%}.z5{left:50%;top:52%;width:46%;height:41%}
+/* 货架块 */
+.rack{position:absolute;background:rgba(233,240,238,.055);border:1px solid rgba(233,240,238,.13)}
+svg.route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+svg.route path{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-dasharray:5 5;
+  vector-effect:non-scaling-stroke;opacity:.6;
+  animation:dash 20s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-200}}
+.dog{position:absolute;left:20%;top:64%;z-index:5;width:30px;height:30px;display:grid;place-items:center;
+  border:1px solid var(--accent);border-radius:50%;background:rgba(10,15,18,.85);
+  color:var(--accent);font-family:var(--font-m);font-size:9px;font-weight:600;
+  box-shadow:0 0 0 6px rgba(201,245,61,.1),0 0 28px rgba(201,245,61,.3);
+  transition:left 1.6s linear,top 1.6s linear}
+.dog::after{content:"RD-07";position:absolute;top:32px;left:50%;transform:translateX(-50%);
+  font-family:var(--font-m);font-size:9px;color:var(--accent);white-space:nowrap}
+.marker{position:absolute;z-index:4;width:18px;height:18px;border:1px solid var(--warn);
+  background:rgba(240,180,91,.18);display:grid;place-items:center;color:var(--warn);
+  font-family:var(--font-m);font-size:9px;cursor:pointer;transition:all .18s ease-out}
+.marker:hover{transform:scale(1.25);background:var(--warn);color:#1a1206}
+.marker.done{border-color:var(--down);background:rgba(74,222,155,.18);color:var(--down)}
+.marker.hot{border-color:var(--up);background:rgba(255,107,99,.2);color:var(--up)}
+.map-hud{position:absolute;left:12px;bottom:12px;z-index:6;font-family:var(--font-m);font-size:9px;
+  line-height:1.7;color:var(--muted);background:rgba(10,15,18,.7);padding:7px 10px;border:1px solid var(--border)}
+.map-scale{position:absolute;right:12px;bottom:12px;z-index:6;font-family:var(--font-m);font-size:9px;
+  color:var(--faint);border-bottom:1px solid var(--border-2);padding-bottom:3px}
+.controls{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{min-height:36px;padding:0 14px;border:1px solid var(--accent);background:var(--accent);
+  color:var(--accent-ink);font-family:var(--font-m);font-size:10px;font-weight:600;letter-spacing:.06em;
+  transition:all .18s ease-out}
+.btn:hover{background:transparent;color:var(--accent)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--muted);border-color:var(--border-2)}
+.btn.ghost:hover{color:var(--text);border-color:var(--text)}
+.btn:disabled{opacity:.5;background:transparent;color:var(--faint);border-color:var(--border)}
+.status-strip{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.status-strip span{padding:5px 10px;border:1px solid var(--border);font-family:var(--font-m);
+  font-size:9px;color:var(--muted)}
+.status-strip span b{color:var(--accent);font-weight:500}
+
+/* 右栏：遥测与异常 */
+.metric{padding:11px 0;border-bottom:1px solid var(--border)}
+.metric .l{font-family:var(--font-m);font-size:9px;letter-spacing:.1em;color:var(--faint)}
+.metric .v{font-family:var(--font-m);font-size:20px;line-height:1.35;letter-spacing:-.02em}
+.metric .v small{font-size:9px;color:var(--faint);margin-left:4px}
+.metric .v.warn{color:var(--warn)}
+.alert{padding:10px 0;border-bottom:1px dashed var(--border)}
+.alert .top{display:flex;justify-content:space-between;gap:8px;font-size:11px}
+.alert .top b{font-weight:500}
+.alert .top span{font-family:var(--font-m);font-size:9px;color:var(--faint)}
+.alert p{margin:4px 0 8px;font-size:10px;color:var(--muted);line-height:1.6}
+.alert .mini{min-height:28px;padding:0 9px;border:1px solid var(--border-2);
+  font-family:var(--font-m);font-size:9px;color:var(--muted);transition:all .18s}
+.alert .mini:hover{color:var(--accent);border-color:var(--accent)}
+.alert .mini:disabled{color:var(--down);border-color:var(--down);opacity:.8}
+.event{display:flex;gap:9px;padding:7px 0;font-family:var(--font-m);font-size:9px;
+  line-height:1.6;color:var(--muted);border-bottom:1px dashed var(--border);animation:fade .3s var(--ease)}
+.event time{color:var(--faint);flex:none}
+.event b{color:var(--accent);font-weight:500}
+@keyframes fade{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--border);
+  font-size:11px;color:var(--muted)}
+.kv b{font-family:var(--font-m);color:var(--text);font-weight:500}
+
+footer{border-top:1px solid var(--border);padding:14px 24px;display:flex;gap:20px;flex-wrap:wrap;
+  font-family:var(--font-m);font-size:9px;letter-spacing:.08em;color:var(--faint)}
+@media(max-width:1180px){.shell{grid-template-columns:200px minmax(0,1fr)}.col-r{display:none}}
+@media(max-width:760px){.shell{grid-template-columns:1fr}.col-l{border-right:0;border-bottom:1px solid var(--border)}
+  .col-c{padding:16px}.scenes{display:none}.map{min-height:260px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;
+  animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body data-page-node-id="nIZ4nrJLFJS9BXOAfTK6IP">
+<div data-page-node-id="g8aFyfkdZlvO3r6BiMbNU6" aria-hidden="true" class="grain"></div>
+<header data-page-node-id="kOjVDJstQMpTLbZ1TSGnNx">
+  <div data-page-node-id="9xwrnifpfPR4CRg7xu0ITm" class="brand"><!--pnid:AK2sPAf8O6gCEM5v6IDjDh-->CLOUDSAIL<i data-page-node-id="Jhcny82FH3nQ3rkr4p3Kzg"><!--pnid:7wYF4zQmYZ06hsZyVqTsNn-->·</i><!--pnid:aWaPTrpqTseJBv93tLZnFI-->RD<small data-page-node-id="wtld4PGD1f8GgPTNb51gE7"><!--pnid:R35aJQrRijnLxlCWd7etPB-->ROBOT INSPECTION CONSOLE / v1.2.0</small></div>
+  <div data-page-node-id="BWlueqibE0RWV7o0GCOOZT" aria-label="巡检场景" class="scenes" role="tablist">
+    <button data-page-node-id="q0rY0byRY1SxjKpgYu2gO2" aria-pressed="true" class="scene" data-scene="warehouse"><!--pnid:JvBkDec7EHoo5xrsN9bVaW-->仓内巡检</button>
+    <button data-page-node-id="A7cgvnDrActQ39ZkxI4PYZ" aria-pressed="false" class="scene" data-scene="showroom"><!--pnid:glRPua0bKO4NJiyrq0EvSd-->展厅导览</button>
+    <button data-page-node-id="VORkGatXdDRsgpw7e3u82F" aria-pressed="false" class="scene" data-scene="night"><!--pnid:mrFCFs4vfZ4ZsAPM4ytkz8-->夜间安防</button>
+  </div>
+  <div data-page-node-id="jjbVovYgzl0lyR0bDvcdFR" class="hdr-right"><span data-page-node-id="ruUgvwXqXZCF8akX7yP5iJ" class="ok"><i data-page-node-id="JPxJ4qBu6RqGP5gVWRxHR3" class="dot"></i><!--pnid:CWosgBb4pA9LTgLRMIR4MJ--> 在线 / SG-03</span><span data-page-node-id="JnNmgjJv4dWDCxAHH3wLy3"><!--pnid:RpakhePrsjReoW8mWFTDFH-->182 ms</span><span data-page-node-id="cILPKC8vcj5SOk9113XBwB"><!--pnid:3XkIURVNZkTAiOoPxhUiQa-->17:19 GMT+8</span></div>
+</header>
+
+<div data-page-node-id="bwLcspj8MQIC0NgaTYt2Dh" class="shell">
+  <aside data-page-node-id="3pfAfVfZpjaqQwnPF4xuLP" class="col-l">
+    <h3 data-page-node-id="KSRhnNf33wEWc3SceFkteV"><!--pnid:9icxih9RSQODmlkeMzfFlh-->设备</h3>
+    <div data-page-node-id="v10O42KKXYQ6uYpPylPE40" class="device-card">
+      <div data-page-node-id="QyeSqae0cMaOYjdEJaT8It" class="name"><!--pnid:tMR7OGgINvjDHZDVlGlWLl-->RD-07 巡仓犬</div>
+      <div data-page-node-id="M82ZpOE7kMspihPKfFa8VT" class="sn"><!--pnid:xtO9frbezVsPCKCwlnFysb-->CSRD-07-0031 · 四足 / 云台双光</div>
+      <div data-page-node-id="yIje2az88KAeylXbOa8JD2" class="st"><span data-page-node-id="04Fr0fJX4L14zKVNnNebFy"><!--pnid:LFteDEszcIco6ScOiAnPWC-->电量</span><b data-page-node-id="M4H2QzULDBecDahN0E8Stx"><!--pnid:YADw4R9rDfZEqcMNNc8bAd-->82%</b></div>
+      <div data-page-node-id="rItyV7yYX9gDdd9eyRQT5a" class="st"><span data-page-node-id="sETo0kHzZNepcxIZ3ltwSn"><!--pnid:ewBECYzeJfGsqjIKufkT8y-->里程</span><b data-page-node-id="mZCGdcSpMIt0trz4Ti2O7R"><!--pnid:hSGbaVQyQdDfjyy5VexB7k-->14.2 km</b></div>
+      <div data-page-node-id="nAsPT3wOEpeaMHPd9Ug43s" class="st"><span data-page-node-id="IoUslFnzhw3GN0QvyQUL1b"><!--pnid:ORRhSdJFIni6xD1ZVtnf50-->运行时长</span><b data-page-node-id="NyDA6MAaLUedN8GpsG8P8y"><!--pnid:T7CIYGvSTB0dYmz0XjFsDj-->2h 41m</b></div>
+      <div data-page-node-id="Qq0qRtw7TRGdxiDjm7d7I6" class="st"><span data-page-node-id="shmRLQtile1ALZXUXx0aW2"><!--pnid:CCCvyC65pZViPT8YgnqLQ1-->固件</span><b data-page-node-id="8mMTwbuehxD7cU5Qvc2BEO"><!--pnid:STfhmJQahu6mSou4af395I-->v1.2.0</b></div>
+    </div>
+    <h3 data-page-node-id="P9nrBAcAF9iEM8ozekVnoY" style="margin-top:26px"><!--pnid:h21aEA4DjlXA0M9pUGHrim-->今日任务</h3>
+    <div data-page-node-id="1XUZlzS0pNxDo061EzVzVl" id="tasks"></div>
+    <h3 data-page-node-id="Gt4p1KiCIadoyAOBrm1i68" style="margin-top:26px"><!--pnid:xLlPYpUiyWiF6SNIFj1l88-->图例</h3>
+    <div data-page-node-id="w0s9HdjwkbSMnqZh3RkRif" class="legend">
+      <div data-page-node-id="9fUGlrP4uCiHo5jCB6NiVv"><i data-page-node-id="MIAxnZInRRNLp7EsbHiVz8" class="sq a"></i><!--pnid:GQBp5mvyauRvlQUoNUkX7h--> 巡检路线 / 机器狗</div>
+      <div data-page-node-id="Pr7wipyig722i5PUQoJ0Re"><i data-page-node-id="Z5WYlY1ohni4d2iQ7HPsp8" class="sq b"></i><!--pnid:hAwHDZYYNv0Ias3iOLTs1x--> 待复核异常</div>
+      <div data-page-node-id="pfE3fsCICnQP6RfQupnsbb"><i data-page-node-id="Eo3WCEOf4dHMvulPjQ486X" class="sq c"></i><!--pnid:K4aZVqVXg8UIEOX5Pfow6U--> 高优先级异常</div>
+      <div data-page-node-id="Tm7YPVmAkee8lv8heOy0S1"><i data-page-node-id="eLubZYcLo5affXjef3lfaO" class="sq"></i><!--pnid:LqLrETIEzneQX9NYKcypOw--> 货架 / 库区</div>
+    </div>
+  </aside>
+
+  <main data-page-node-id="YQdeaJupSryf4LICQcbJs8" class="col-c">
+    <div data-page-node-id="5B9EeGKLeoCYh1aub9EsOB" class="map-head">
+      <div data-page-node-id="KEsxzOJ7nOreSX0N2l0yaf"><h2 data-page-node-id="1FISF3fhCqNlUzafTLxiLc" id="map-title"><!--pnid:OYOKk7CpbCG8rpcxtCNxmO-->义乌仓 · 3 号库平面图</h2><p data-page-node-id="lItQkQ1JHUIszJ9qYiGAla" id="map-sub"><!--pnid:zXJ3FFYNoyFjsQLvFsS37A-->GRID 40 × 22 · 实时定位 / 巡线复演</p></div>
+      <div data-page-node-id="XYOppMFYp1LwjQ7iyY4oeu" class="mono" style="font-size:10px; color:var(--faint); text-align:right"><!--pnid:2et4zmpgxmeKWtDIbjppdr-->ZONE A–E<br data-page-node-id="ijBu53rN1ZrHcnVa9GG5rj"><!--pnid:tvSfcJhZk92doEEdjgldL4-->覆盖率 87.3%</div>
+    </div>
+    <div data-page-node-id="yMwROeAv8Run2jWfdRqERW" class="map" id="map">
+      <div data-page-node-id="aIiKkKuDBcSTkYPOBrpbp7" class="zone z1"><!--pnid:pcGxVNlw0HWciaMULgwUAj-->ZONE A / 待检</div><div data-page-node-id="Fo3n1s3Ul1XBPYa8WeWGAA" class="zone z2"><!--pnid:HdKfrgS8dW5yE4etyF2kz4-->ZONE B / 成品</div>
+      <div data-page-node-id="8U6vANMLgsujzZtjINK8mb" class="zone z3"><!--pnid:0RwSkcuA4FoX0jOtXJoVWW-->ZONE C / 发货</div><div data-page-node-id="FCn9LtKuFGuHqAXMOsYKhu" class="zone z4"><!--pnid:4EMyupgfd6dMey43fUlUTC-->ZONE D / 原料</div><div data-page-node-id="pmHzEEpe3WRKIvwmDDUc95" class="zone z5"><!--pnid:iKRDVI1wp0BGtoLrDLm8GG-->ZONE E / 验货位</div>
+      <div data-page-node-id="iVvNaf0MpJ0zZAG6R3z0pq" class="rack" style="left:8%; top:14%; width:18%; height:9%"></div>
+      <div data-page-node-id="1GVZsVA5czpISelo1gGW5k" class="rack" style="left:8%; top:27%; width:18%; height:9%"></div>
+      <div data-page-node-id="47Zl1ZwPLk8ZwdkfC80IyN" class="rack" style="left:38%; top:14%; width:20%; height:9%"></div>
+      <div data-page-node-id="uH6XWY4rNvKRwV4S9qmpVa" class="rack" style="left:38%; top:27%; width:20%; height:9%"></div>
+      <div data-page-node-id="KMeKaEbEWz4piRzds7gYGI" class="rack" style="left:70%; top:14%; width:22%; height:9%"></div>
+      <div data-page-node-id="jgMWrdZ2188WLlkLLlwt4M" class="rack" style="left:70%; top:27%; width:22%; height:9%"></div>
+      <div data-page-node-id="StEhyjOL7u7V80nBas8K1W" class="rack" style="left:8%; top:58%; width:32%; height:9%"></div>
+      <div data-page-node-id="wNXq5fmoo9HlZO6uJ35xUE" class="rack" style="left:8%; top:72%; width:32%; height:9%"></div>
+      <div data-page-node-id="hvF5GcpVQJI2QZBN1S4P4z" class="rack" style="left:55%; top:58%; width:36%; height:9%"></div>
+      <div data-page-node-id="F3rEGzFyaAzkKT8Tn10LsK" class="rack" style="left:55%; top:72%; width:36%; height:9%"></div>
+      <svg data-page-node-id="SChaIBIY4HOnHRzHXW7MTw" class="route" preserveAspectRatio="none" viewBox="0 0 100 56">
+        <path data-page-node-id="EDu9gCUV0o9bLSBXXiouYx" d="M20 36 L20 16 L62 16 L62 36 L88 36 L88 16 L50 16 L50 50 L12 50 L12 36 Z"/>
+      </svg>
+      <div data-page-node-id="JBWRFvwRInqm4vsFNNnEuK" class="dog" id="dog"><!--pnid:dWdQeWNKIgnKDgeytxkel3-->◈</div>
+      <div data-page-node-id="mIk6IyLiJAPZhaHb5HwDG8" id="markers"></div>
+      <div data-page-node-id="T1n7P1fjcJmM6h3eFlscOo" class="map-hud"><!--pnid:9dgL8X20Dg8ELmAlJ6WI5F-->CAM 双光 / 1080P · 边缘推理<br data-page-node-id="XwxXpnmr92CxkoOX2vjEwx"><!--pnid:nfTTFJgAwt0AzoV6Y61o1g-->定位误差 ± 4 cm · 5G 回传</div>
+      <div data-page-node-id="nPf6YRUJNZmM3BHS2SwpBS" class="map-scale"><!--pnid:BRnVxr1odXEmbhfvxFWA1C-->0 ───── 10 m</div>
+    </div>
+    <div data-page-node-id="Al9nIZs9hzNHd3zogIA2Yq" class="controls">
+      <button data-page-node-id="vTxmO6zAnWqmcgp07jjlEc" class="btn" id="patrol"><!--pnid:PgLfT7H07x1jt3EavLEUhi-->开始巡检</button>
+      <button data-page-node-id="eGfHP2wfZqfr4zbq4Nvv1U" class="btn ghost" id="push-all"><!--pnid:qIqQg8BJwR8GMRH8j5IPYb-->全部推送眼镜复核</button>
+      <button data-page-node-id="aVt1vr64awcMlUHlCwSbES" class="btn ghost" id="dock"><!--pnid:p9IQD6iXEZik9Kw4f5G1Fi-->返回充电桩</button>
+    </div>
+    <div data-page-node-id="eZc8DiMb1zsFb2KodY5Qso" class="status-strip">
+      <span data-page-node-id="07aUiOAeQ2Yl81OHmlfODx"><!--pnid:au2JQwk2iU6bRaHXyEt2UN-->巡线 <b data-page-node-id="DBW5KlnOaKtWNlcWtsd2Kl" id="s-route"><!--pnid:rJ0IcaeJQZbaYEEMQmL7G5-->A→B→C→D→E</b></span>
+      <span data-page-node-id="0VXZHJSk6ATjGOviVxjjUX"><!--pnid:sbOc3CyuqaXLRMYxQB8usd-->异常 <b data-page-node-id="8u73jK3ZlB955BHBxDT50t" id="s-alert"><!--pnid:hbpTZXetlN8OfwsT67ehEa-->4</b></span>
+      <span data-page-node-id="U4PDjEcd5Oicx0Xdkgx48O"><!--pnid:7SdF99gBjdb7Q56eXIHP57-->已推送眼镜 <b data-page-node-id="z4fVUz0z4tAqGDps5WBKpJ" id="s-pushed"><!--pnid:Azsvs8gp3toRCXe3BV4dqf-->1</b></span>
+      <span data-page-node-id="OIFHKh1LSxIU5EhfF79WrO"><!--pnid:knPMG52pS7oPPfVlCTRIFA-->调用费 <b data-page-node-id="D7cN1xCJCTjn0NFM5Z85UV" id="s-fee"><!--pnid:EAz9QAcsazikWhsgSJUBIU-->¥ 3.42</b></span>
+      <span data-page-node-id="jPWkSpCPlJFZRuR7GwqELL"><!--pnid:xo2pam0H3EWz4PO8oI1QWr-->上链留痕 <b data-page-node-id="iBhDzDFIl1Cljr89kZm2sa"><!--pnid:H2hpKQZrYOhTiJAS4NIWBD-->100%</b></span>
+    </div>
+  </main>
+
+  <aside data-page-node-id="Pt921tXqG7fqEC605p8haQ" class="col-r">
+    <h3 data-page-node-id="iU6jEHHVbqSUwi3LDXfEki"><!--pnid:rHwGDzFdTMCqTtrkkIRDeg-->实时遥测</h3>
+    <div data-page-node-id="px92XlJfAOWxklYR9VmlE2" id="metrics"></div>
+    <h3 data-page-node-id="QsupTJo86nGHjTcviSnJUB" style="margin-top:24px"><!--pnid:24moPSDIf9VGKVirPcPRxL-->异常事件</h3>
+    <div data-page-node-id="ngnygAfOaJysJ7Ru5M25Q2" id="alerts"></div>
+    <h3 data-page-node-id="dg8Tr5puhzaYJYfjdlz3Na" style="margin-top:24px"><!--pnid:nhQZ6Q1s3KTaXFPIXr0AeJ-->事件流</h3>
+    <div data-page-node-id="djHAIm0I2wZD9kHNifoIFA" id="events"></div>
+    <h3 data-page-node-id="mA4FcAvo0St7ZApor6Oq5f" style="margin-top:24px"><!--pnid:Xg5mp8A2D7nGquoM5H5F0S-->调用与结算</h3>
+    <div data-page-node-id="ZtNwTIHVGqVYrGnXyku8a8" class="kv"><span data-page-node-id="18Sehat5GjO459hC8jMZoH"><!--pnid:KcsRIipVTdLt7v9qKKOlbb-->眼镜端采集 SDK</span><b data-page-node-id="47dCRPfhOYvM3Bfa0ER6Zu"><!--pnid:sEjkVMjDMiq5I1MIHqSSur-->¥0.02 / 切片</b></div>
+    <div data-page-node-id="QCzssFtIIuDusYpNIRfb8G" class="kv"><span data-page-node-id="WrlWS6cwmJEg8PXKRflxrB"><!--pnid:dnV9xWtWIb4VnZ8TUlklyl-->图像验货 QC</span><b data-page-node-id="fp5MzJNboe5jk0nfNizCi0"><!--pnid:N2ugC3yE0IPui59XHgVNjN-->¥0.06 / 切片</b></div>
+    <div data-page-node-id="5gqsNXUjZMGrXUFDQgjYKn" class="kv"><span data-page-node-id="DuGvsfGrwiFrRfSLZfvHXb"><!--pnid:kpBMlI5ZgLzc2Dzot3nIrJ-->Fideight 托管</span><b data-page-node-id="myEdKn1QN6fLZN8qqY7tIs"><!--pnid:C21yiiz2aUskLZPBlT5dnv-->¥1.20 / 次</b></div>
+    <div data-page-node-id="98wkDf9prBdscXdOmqo4Xy" class="kv"><span data-page-node-id="yHupcqWBNLdTRuKAe4PLB2"><!--pnid:UnP0LI4jvOpcPz1XP2W3wg-->今日累计</span><b data-page-node-id="YpaQZBd9deBVo0fNir4bai" id="today-fee" style="color:var(--accent)"><!--pnid:J8lbFSXU6nJx4HnHqbZDVG-->¥ 3.42</b></div>
+  </aside>
+</div>
+<footer data-page-node-id="txokPVLZjGIv9WhIeJKJH3"><span data-page-node-id="QuzcmI6PC1sZGYC96hcqA5"><!--pnid:hSk29tUNljqvBoADjhglev-->CLOUDSAIL RD-07 / 与云帆眼镜端共用同一份留痕</span><span data-page-node-id="vP4HulTNz8TqPn7esjcc2L"><!--pnid:45DBdSRUahGOa9yKtRfJQ7-->异常复核队列 #Q-119 / #Q-120</span><span data-page-node-id="I4oo1ZPPmNmzCQLcghg9CU"><!--pnid:ogSJGqieKkhOSBBlinfTCg-->© 2026 M&A HOLDINGS</span></footer>
+
+<script data-page-node-id="E3DZTaHjZ43NZepofWs9jW" data-pnid-children="0hj1VZM874FLEhmrNUbjg2">
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const pad=n=>String(n).padStart(2,'0');
+const SCENES={
+  warehouse:{title:'义乌仓 · 3 号库平面图',sub:'GRID 40 × 22 · 实时定位 / 巡线复演',route:'A→B→C→D→E'},
+  showroom:{title:'洛杉矶展厅 · 导览动线',sub:'3000 ㎡ 展厅 · 客户动线与停留热区',route:'入口→A区→柔性定制→洽谈'},
+  night:{title:'义乌仓 · 夜间安防',sub:'红外双光 / 无人时段 · 周界与门禁复核',route:'周界→D区→E区→充电桩'}
+};
+let ALERTS=[
+  {id:'A1',pos:[36,22],lv:'b',name:'封箱胶带破损',desc:'ZONE B / 货架 R-14 · 置信 0.91',pushed:false},
+  {id:'A2',pos:[74,44],lv:'c',name:'单证与实物数量不符',desc:'ZONE E / 验货位 · 装箱单 2,880 vs 2,800',pushed:false},
+  {id:'A3',pos:[18,66],lv:'b',name:'托盘越界占用通道',desc:'ZONE D / 通道占用 0.8 m · 置信 0.88',pushed:false},
+  {id:'A4',pos:[62,74],lv:'b',name:'温控读数偏高',desc:'ZONE E / 38.6°C · 阈值 35°C',pushed:true}
+];
+let TASKS=[
+  {n:'全库巡线复演',d:'A→B→C→D→E · 5 个库区',p:72},
+  {n:'异常点近距复核',d:'4 处异常 · 推送眼镜 1 处',p:25},
+  {n:'验货位同步留痕',d:'与 CloudSail Glass 联动',p:100}
+];
+let METRICS=[['电量','82','%'],['速度','0.84','m/s'],['云台','−12','°'],['机身温度','41.2','°C'],
+  ['信号','−67','dBm'],['边缘推理','38','FPS']];
+let patrolling=false, timer=null, step=0, pushed=1, fee=3.42;
+const PATH=[[20,64],[20,30],[62,30],[62,64],[88,64],[88,30],[50,30],[50,88],[12,88],[12,64]];
+
+function renderTasks(){
+  $('#tasks').innerHTML=TASKS.map(t=>`<div class="task"><div class="r"><b>${t.n}</b><span>${t.p}%</span></div>
+    <div class="bar"><i style="width:${t.p}%"></i></div><div style="font-size:10px;color:var(--faint);margin-top:6px">${t.d}</div></div>`).join('');
+}
+function renderMetrics(){
+  $('#metrics').innerHTML=METRICS.map(m=>`<div class="metric"><div class="l">${m[0]}</div>
+    <div class="v">${m[1]}<small>${m[2]}</small></div></div>`).join('');
+}
+function renderMarkers(){
+  $('#markers').innerHTML=ALERTS.map((a,i)=>`<button class="marker ${a.lv==='c'?'hot':''} ${a.pushed?'done':''}"
+    style="left:${a.pos[0]}%;top:${a.pos[1]}%" data-a="${i}" aria-label="异常 ${a.name}">${i+1}</button>`).join('');
+  $$('.marker').forEach(b=>b.addEventListener('click',()=>{pushOne(+b.dataset.a);}));
+}
+function renderAlerts(){
+  $('#alerts').innerHTML=ALERTS.map((a,i)=>`<div class="alert"><div class="top"><b>${a.name}</b>
+    <span>${a.id}</span></div><p>${a.desc}</p>
+    <button class="mini" data-p="${i}" ${a.pushed?'disabled':''}>${a.pushed?'✓ 已推送眼镜':'推送眼镜复核 →'}</button></div>`).join('');
+  $$('[data-p]').forEach(b=>b.addEventListener('click',()=>pushOne(+b.dataset.p)));
+}
+function pushOne(i){
+  const a=ALERTS[i]; if(!a||a.pushed) return;
+  a.pushed=true; pushed++; fee+=0.06;
+  renderMarkers(); renderAlerts(); updateStrip();
+  log(`异常 <b>${a.id}</b> 推送云帆眼镜复核 · 队列 #Q-${120+pushed}`);
+  TASKS[1].p=Math.min(100,25+pushed*20); TASKS[1].d=`4 处异常 · 推送眼镜 ${pushed} 处`; renderTasks();
+}
+function pushAll(){
+  let n=0;
+  ALERTS.forEach((a,i)=>{if(!a.pushed){a.pushed=true;n++;pushed++;fee+=0.06;}});
+  renderMarkers(); renderAlerts(); updateStrip();
+  TASKS[1].p=100; TASKS[1].d=`4 处异常 · 推送眼镜 ${pushed} 处`; renderTasks();
+  log(n?`批量推送 <b>${n}</b> 处异常至云帆眼镜 · 队列 #Q-12x`:'全部异常已推送，无新增');
+}
+function updateStrip(){
+  $('#s-alert').textContent=ALERTS.filter(a=>!a.pushed).length;
+  $('#s-pushed').textContent=pushed;
+  $('#s-fee').textContent='¥ '+fee.toFixed(2);
+  $('#today-fee').textContent='¥ '+fee.toFixed(2);
+}
+function log(html){
+  const d=new Date(), t=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  const el=document.createElement('div'); el.className='event';
+  el.innerHTML=`<time>${t}</time><span>${html}</span>`;
+  $('#events').prepend(el); while($('#events').children.length>7)$('#events').lastChild.remove();
+}
+function patrol(){
+  const btn=$('#patrol'); patrolling=!patrolling;
+  if(patrolling){
+    btn.textContent='暂停巡检'; btn.classList.add('ghost');
+    log('巡线启动 · 边缘推理 38 FPS · 定位误差 ±4cm');
+    timer=setInterval(()=>{
+      step=(step+1)%PATH.length;
+      $('#dog').style.left=PATH[step][0]+'%'; $('#dog').style.top=PATH[step][1]+'%';
+      METRICS[1][1]=(0.72+Math.random()*0.3).toFixed(2);
+      METRICS[3][1]=(40.8+Math.random()*1.2).toFixed(1);
+      renderMetrics();
+      if(step%3===0){fee+=0.02;updateStrip();}
+    },1600);
+  }else{
+    btn.textContent='开始巡检'; btn.classList.remove('ghost');
+    clearInterval(timer); log('巡线暂停 · 当前位置已保存');
+  }
+}
+$$('.scene').forEach(b=>b.addEventListener('click',()=>{
+  $$('.scene').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  const s=SCENES[b.dataset.scene];
+  $('#map-title').textContent=s.title; $('#map-sub').textContent=s.sub; $('#s-route').textContent=s.route;
+  log(`场景切换 → <b>${b.textContent}</b> · 动线重新加载`);
+}));
+$('#patrol').addEventListener('click',patrol);
+$('#push-all').addEventListener('click',pushAll);
+$('#dock').addEventListener('click',()=>{
+  if(patrolling)patrol();
+  $('#dog').style.left='20%'; $('#dog').style.top='64%'; step=0;
+  log('返回充电桩 · 充电中 82% → 目标 95%');
+});
+renderTasks();renderMetrics();renderMarkers();renderAlerts();updateStrip();
+log('设备 RD-07 上线 · 与云帆眼镜端留痕链同步');
+log('异常 <b>A4</b> 推送云帆眼镜复核 · 队列 #Q-119');
+setInterval(()=>{
+  if(patrolling){log('巡线节点通过 · 双光图像切片上链');}
+},9000);
+</script>
+</body>
+</html>
