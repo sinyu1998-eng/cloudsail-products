@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html data-page-node-id="qyz2Iaj3NhOdaDK35lTvf9" lang="zh-CN">
+<head data-page-node-id="d3vwOJgucs0vvzhviBhBKW">
+
+<meta data-page-node-id="DYYdrCnBdpcn414LxnSl1D" charset="UTF-8">
+<meta data-page-node-id="0gbDXXxYcBUDTxmaD2tEt4" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="eec7vwpN8BbjDtJeiI6Rjt" data-pnid-children="M2h97Klyc0GcTLpYBH4bJL">SellerPilot OS · Multi-Agent 驾驶舱 Demo — 跨境电商自动驾驶系统</title>
+<style data-page-node-id="QC10jRacoovkIojqNbLzLK" data-pnid-children="jAo80DbBaVfIuJfu5hq0Pi">
+  :root {
+    --bg0: #0E1116; --bg1: #151A22; --bg2: #1C2330; --bg3: #232C3D;
+    --line: #2C3648;
+    --ink: #E8ECF2; --muted: #8B95A7; --dim: #5B6577;
+    --brand: #4D9FFF; --brand-deep: #1565C0;
+    --ok: #3ECF8E; --warn: #F5B94A; --bad: #F0655A; --gold: #FFD54F;
+    --purple: #9B7BFF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg0); color: var(--ink); font-size: 14px; line-height: 1.6;
+    padding-bottom: 40px;
+  }
+  /* ---------- 顶栏 ---------- */
+  .topbar {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 14px 26px; background: linear-gradient(90deg, var(--brand-deep) 0%, #0D2B52 55%, var(--bg1) 100%);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { font-size: 20px; font-weight: 800; color: #fff; }
+  .logo .ai { color: var(--gold); }
+  .tag { font-size: 11px; padding: 2px 10px; border-radius: 12px; background: rgba(255,255,255,0.14); color: #DCE8F7; }
+  .sys-status { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; color: #C6D4E6; }
+  .sys-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .sys-dot.busy { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+  /* ---------- 布局 ---------- */
+  .layout {
+    max-width: 1440px; margin: 0 auto; padding: 18px;
+    display: grid; grid-template-columns: 300px 1fr 330px; gap: 16px;
+  }
+  @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+  .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .card {
+    background: var(--bg1); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+  }
+  .card-h {
+    padding: 10px 16px; font-size: 13px; font-weight: 700; color: var(--muted);
+    border-bottom: 1px solid var(--line); background: var(--bg2);
+    display: flex; align-items: center; gap: 8px; letter-spacing: 0.4px;
+  }
+  .card-h .en { font-size: 10.5px; color: var(--dim); font-weight: 500; }
+  .card-b { padding: 14px 16px; }
+  /* ---------- 目标与调度 ---------- */
+  .goal-input {
+    width: 100%; background: var(--bg0); border: 1.5px solid var(--line); color: var(--ink);
+    border-radius: 10px; padding: 10px 12px; font-size: 13.5px; font-family: inherit; resize: none;
+  }
+  .goal-input:focus { outline: none; border-color: var(--brand); }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .chip {
+    font-size: 12px; padding: 5px 12px; border-radius: 14px; cursor: pointer;
+    background: var(--bg2); color: var(--muted); border: 1px solid var(--line);
+    transition: all .15s; user-select: none;
+  }
+  .chip:hover { color: var(--brand); border-color: var(--brand); }
+  .chip.on { background: rgba(77,159,255,0.14); color: var(--brand); border-color: var(--brand); }
+  .run-btn {
+    width: 100%; margin-top: 14px; padding: 12px; border: none; border-radius: 10px; cursor: pointer;
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-deep) 100%);
+    color: #fff; font-size: 15px; font-weight: 800; letter-spacing: 2px; font-family: inherit;
+    transition: opacity .15s;
+  }
+  .run-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .run-btn.ghost { background: var(--bg2); color: var(--muted); font-weight: 600; letter-spacing: 0; font-size: 13px; }
+  /* 任务拆解 */
+  .task { display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px; border-radius: 10px; margin-top: 8px; background: var(--bg0); border: 1px solid var(--line); }
+  .task .t-ic { width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; background: var(--bg3); color: var(--dim); }
+  .task .t-body { flex: 1; min-width: 0; }
+  .task .t-name { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .task .t-desc { font-size: 11.5px; color: var(--dim); margin-top: 1px; }
+  .task .t-st { font-size: 10.5px; font-weight: 700; padding: 1px 8px; border-radius: 10px; background: var(--bg3); color: var(--dim); white-space: nowrap; }
+  .task.running .t-ic { background: rgba(245,185,74,0.15); color: var(--warn); animation: pulse 1.1s infinite; }
+  .task.running .t-st { background: rgba(245,185,74,0.15); color: var(--warn); }
+  .task.done .t-ic { background: rgba(62,207,142,0.14); color: var(--ok); }
+  .task.done .t-st { background: rgba(62,207,142,0.14); color: var(--ok); }
+  @keyframes pulse { 50% { opacity: 0.55; } }
+  /* ---------- Agent 工作台 ---------- */
+  .agents { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 700px) { .agents { grid-template-columns: 1fr; } }
+  .agent { background: var(--bg0); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+  .agent .a-head { display: flex; align-items: center; gap: 9px; }
+  .agent .a-ic { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; background: var(--bg3); }
+  .agent .a-name { font-size: 14px; font-weight: 800; }
+  .agent .a-en { font-size: 10.5px; color: var(--dim); }
+  .agent .a-st { margin-left: auto; font-size: 10.5px; font-weight: 700; padding: 2px 10px; border-radius: 12px; background: var(--bg3); color: var(--dim); }
+  .agent.working .a-st { background: rgba(245,185,74,0.16); color: var(--warn); }
+  .agent.working .a-ic { animation: pulse 1.1s infinite; }
+  .agent.done .a-st { background: rgba(62,207,142,0.16); color: var(--ok); }
+  .agent .a-log {
+    margin-top: 10px; height: 118px; overflow-y: auto; border-radius: 8px; background: #0A0D12;
+    padding: 8px 10px; font-family: "SF Mono", Consolas, monospace; font-size: 11px; line-height: 1.75;
+    color: #9BA7BC; border: 1px solid var(--line);
+  }
+  .agent .a-log .tm { color: #4A5568; }
+  .agent .a-log .hl { color: var(--gold); }
+  .agent .a-log .ok { color: var(--ok); }
+  .a-out { margin-top: 9px; font-size: 12px; color: var(--dim); min-height: 20px; }
+  .a-out b { color: var(--brand); }
+  /* ---------- 产出面板 ---------- */
+  .out-tabs { display: flex; gap: 4px; padding: 10px 10px 0; flex-wrap: wrap; }
+  .out-tab { font-size: 11.5px; padding: 5px 11px; border-radius: 8px 8px 0 0; cursor: pointer; color: var(--dim); background: transparent; border: none; font-family: inherit; font-weight: 600; }
+  .out-tab.on { color: var(--brand); background: var(--bg2); }
+  .out-body { padding: 12px 14px 14px; min-height: 200px; max-height: 330px; overflow-y: auto; }
+  .out-empty { color: var(--dim); font-size: 12.5px; text-align: center; padding: 60px 10px; }
+  .sku { display: flex; align-items: center; gap: 10px; background: var(--bg0); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; }
+  .sku .s-prob { font-size: 19px; font-weight: 800; width: 64px; text-align: center; }
+  .sku .s-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; }
+  .sku .s-sub { font-size: 11px; color: var(--dim); }
+  .sku .s-badge { font-size: 10.5px; font-weight: 800; padding: 2px 9px; border-radius: 10px; }
+  .line-item { display: flex; align-items: center; gap: 8px; font-size: 12.5px; background: var(--bg0); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; }
+  .line-item .arrow { color: var(--brand); font-weight: 800; }
+  .line-item .why { margin-left: auto; font-size: 11px; color: var(--dim); text-align: right; }
+  .line-item b { color: var(--ink); }
+  /* 联邦 */
+  .fed-item { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 8px 10px; border-radius: 10px; background: rgba(155,123,255,0.07); border: 1px solid rgba(155,123,255,0.22); margin-bottom: 7px; animation: fadein .4s; }
+  .fed-item .f-val { margin-left: auto; color: var(--purple); font-weight: 800; white-space: nowrap; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(5px); } }
+  /* ---------- KPI 中台 ---------- */
+  .kpi-bar { grid-column: 1 / -1; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr) 1.4fr; gap: 12px; padding: 14px 16px; }
+  @media (max-width: 900px) { .kpis { grid-template-columns: repeat(3, 1fr); } }
+  .kpi { text-align: center; padding: 8px 4px; border-radius: 10px; background: var(--bg0); border: 1px solid var(--line); }
+  .kpi .k-l { font-size: 11px; color: var(--muted); }
+  .kpi .k-v { font-size: 21px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi .k-d { font-size: 10.5px; color: var(--dim); }
+  .kpi .k-v.up { color: var(--ok); } .kpi .k-v.down { color: var(--bad); }
+  .goal-track { display: flex; flex-direction: column; justify-content: center; padding: 8px 14px; }
+  .goal-track .g-t { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+  .goal-track .g-t b { color: var(--gold); }
+  .track { height: 10px; background: var(--bg0); border: 1px solid var(--line); border-radius: 6px; margin-top: 6px; overflow: hidden; }
+  .track i { display: block; height: 100%; width: 0%; border-radius: 6px; background: linear-gradient(90deg, var(--brand), var(--gold)); transition: width .5s; }
+  /* 达成横幅 */
+  .banner {
+    display: none; grid-column: 1 / -1; align-items: center; gap: 12px;
+    background: linear-gradient(90deg, rgba(62,207,142,0.12), rgba(77,159,255,0.10));
+    border: 1px solid rgba(62,207,142,0.4); border-radius: 12px; padding: 12px 18px;
+    font-size: 14px; animation: fadein .5s;
+  }
+  .banner.show { display: flex; }
+  .banner .b-ic { font-size: 20px; }
+  .banner b { color: var(--ok); }
+  footer { max-width: 1440px; margin: 4px auto 0; padding: 0 20px; font-size: 11.5px; color: var(--dim); text-align: center; }
+  footer b { color: var(--brand); }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 4px; }
+</style>
+</head>
+<body data-page-node-id="QfUnAB1jLNRYmdDnpHJcaR">
+
+<div data-page-node-id="CPZ2JqmysacsQNW8jLLsdA" class="topbar">
+  <span data-page-node-id="BsTaTSZG0tSBQbPwrpJUXM" class="logo"><!--pnid:HkiGBtI2BQ3FUDEZYh6oOM-->SellerPilot<span data-page-node-id="HMu5X0rkjzHRdGXH8jHtEw" class="ai"><!--pnid:nTN23aQzHJUN1cWVS9po7y--> OS</span></span>
+  <span data-page-node-id="NBwMA63IkdpyBPBamdw6kF" class="tag"><!--pnid:yqVE3zynKh1Nj5u7feYaUX-->Multi-Agent 驾驶舱 · Demo v0.2</span>
+  <span data-page-node-id="rRpChayAHi9unE5HfLoMcW" class="tag"><!--pnid:Mrst3gOEbcH0egOrhxWQUo-->Orchestrator + 4 Agents + Federation</span>
+  <div data-page-node-id="GcnX1fAgzxZGFKr1rRKAzP" class="sys-status"><span data-page-node-id="kniFHVGCQiOWNwmbRasNGt" class="sys-dot" id="sysDot"></span><span data-page-node-id="NTlCzbuwoSsS2qTzspcoaJ" id="sysText"><!--pnid:Q5ZBsNyR1bJBj6yd6d91Ip-->系统就绪 · 等待商户目标</span></div>
+</div>
+
+<div data-page-node-id="DFp2B3Vw9lQdemTyTUPZLT" class="layout">
+
+  <!--pnid:iwWTAxbihsZy9brBNcQE7T--><!-- ============ 左：目标与调度 ============ -->
+  <div data-page-node-id="BLrRZfRcaL8Id2OgvOax99" class="col">
+    <div data-page-node-id="oWCIwP4RBiILmc0iTdybCp" class="card">
+      <div data-page-node-id="Ji0UQPwolmBpMY1EfdAe0U" class="card-h"><!--pnid:TSmTuNhdtDqqrBZ8GUd8X4-->① 商户目标 <span data-page-node-id="uG5QJd3gUWGcqJDqp5xJBN" class="en"><!--pnid:HTrl6g98PLga1OpiU5HIet-->Merchant Goal</span></div>
+      <div data-page-node-id="I1eIlR2j3Tdwruqntpfx9J" class="card-b">
+        <textarea data-page-node-id="jUsyvD4CpYcbb5NFpJGfj2" data-pnid-children="6P3T3gipnqeyzT3xJUCpvh" class="goal-input" id="goalInput" placeholder="用一句话告诉系统你的经营目标，例如：本月利润提升 20%" rows="2">本月利润提升 20%</textarea>
+        <div data-page-node-id="aC26HbV1o5sjhBxnOVS1DD" class="chips" id="chips">
+          <span data-page-node-id="od2gOesV4WBVR2SosoU56d" class="chip on" data-g="0"><!--pnid:D8aeDaWBonBn5uIWhZokw5-->本月利润提升 20%</span>
+          <span data-page-node-id="xlHUKFnKWZ0h1YqB2BTPun" class="chip" data-g="1"><!--pnid:gd7huTySxZASdpua59ylxH-->30 天清掉滞销库存回款</span>
+          <span data-page-node-id="fbcQ8vvwic5Qgpr2RXlKJ5" class="chip" data-g="2"><!--pnid:MyyLgq6cYLb1LJKfRR3IN6-->新品 30 天打爆美国站</span>
+        </div>
+        <button data-page-node-id="OloUJ1iMkdz2h366r1LsbQ" class="run-btn" id="runBtn" onclick="start()"><!--pnid:E6yq49jU2F521dH4p3v1T2-->⚡ 启动自动驾驶</button>
+        <button data-page-node-id="1HBYBcgBTO2U281mtURGhw" class="run-btn ghost" id="resetBtn" onclick="resetAll()"><!--pnid:CQss8oRHYP5VmZ4rrKCheE-->重置演示</button>
+        <div data-page-node-id="cltmQSfcTrjX9bah4jA865" style="font-size:11px; color:var(--dim); margin-top:10px"><!--pnid:Jci6249teiXznkBCZucZgP-->演示数据为剧本模拟；接通真实店铺数据后，Agent 的每一步即变为真实动作。</div>
+      </div>
+    </div>
+    <div data-page-node-id="RG5sPOG6zIUEWAhKPNtxGg" class="card">
+      <div data-page-node-id="Mf90B5qsx8Sa7Rohn2BuZ3" class="card-h"><!--pnid:AkBxBiy9Un9FSM58WbMa0Z-->② 中央调度拆解 <span data-page-node-id="Ri8atI6UgzjjjoFISljtol" class="en"><!--pnid:UZ59RsVOEJ2ti3C0I979sR-->Orchestrator Plan</span></div>
+      <div data-page-node-id="OfoZZl6WTarUvDfkTn3nVE" class="card-b" id="planBox">
+        <div data-page-node-id="umYUPIUf5Vj74KbvghloXh" style="font-size:12.5px; color:var(--dim); text-align:center; padding:26px 6px"><!--pnid:3GoiAm6BGy93YHZui3R6lU-->点击「启动自动驾驶」<br data-page-node-id="sbIqf9axjvWRN32Gy2RnPH"><!--pnid:lM83MZhrnNkrqbQYLAxCYU-->Orchestrator 将把目标拆解为任务链</div>
+      </div>
+    </div>
+    <div data-page-node-id="Yx2aL9tDvVkoR7opgDLB7H" class="card">
+      <div data-page-node-id="660OyPoPlVoN91sCGcQe5Z" class="card-h"><!--pnid:41gVDoGsomI00yYu6FpVHA-->③ 联邦协议流水 <span data-page-node-id="VhZnaaH1j48MUoGAcydilF" class="en"><!--pnid:r8WrdnwE5QGDAOExX7CP9t-->Federation Protocol</span></div>
+      <div data-page-node-id="VJU0XqawtSiJIvTvREgt4V" class="card-b" id="fedBox" style="min-height:120px">
+        <div data-page-node-id="TKpyXZNvKAxqAS0kXpaM2H" style="font-size:12px; color:var(--dim); text-align:center; padding:18px 4px"><!--pnid:wW70xAG5CLK1nK3v6ylzWv-->任务完成后<br data-page-node-id="zSBuyV8gc9CEroau69nn0h"><!--pnid:c1Vwx94OtUeqDeo4ZMKDhH-->非竞争商户开始互换用户访问权</div>
+      </div>
+    </div>
+  </div>
+
+  <!--pnid:hKF9x9c0rNkhVbENbb9rL1--><!-- ============ 中：Agent 工作台 ============ -->
+  <div data-page-node-id="IFEtAD24rJ3NvNfv44UwvC" class="col">
+    <div data-page-node-id="ZoP66iVGfSnppa4wiDRbCA" class="card">
+      <div data-page-node-id="4FxrutlmWSfj3mV9LiS5Tr" class="card-h"><!--pnid:hPQZxR1wnkXNY6OAG6ncdG-->Agent 工作台 <span data-page-node-id="Y53t8GvHpScLgoFCdHwLF7" class="en"><!--pnid:VahHly2hU1AX4Pe5EDOWIw-->Live Agents · 实时工作流</span></div>
+      <div data-page-node-id="XF47PEuvA5VG23UR6sNBx5" class="card-b">
+        <div data-page-node-id="80KEDhwyrFBTEFR2bx49lm" class="agents" id="agents"></div>
+      </div>
+    </div>
+  </div>
+
+  <!--pnid:uWf3KnAH22tZ1XGtLOahjl--><!-- ============ 右：产出 ============ -->
+  <div data-page-node-id="JjhlD6aLqVibwe13JX7hXA" class="col">
+    <div data-page-node-id="zdv5KsIPlD4Wo8cBBjDRhH" class="card">
+      <div data-page-node-id="Mmj8jVPZUDTga8pV7MbMPV" class="card-h"><!--pnid:IjIh0JXpHVfJDbViJIkKre-->Agent 产出 <span data-page-node-id="D7bpj1Sy1RB6PTO8vO7TxA" class="en"><!--pnid:FiykL4nfv4uTr4eDkVEwNR-->Outputs</span></div>
+      <div data-page-node-id="cd7yS3o788AemHa90umvec" class="out-tabs" id="outTabs">
+        <button data-page-node-id="I9MRfoIN1Zd380eh0OtpmD" class="out-tab on" data-o="sel"><!--pnid:XEBDDTa3V5ZY7Ihm7cn21G-->选品榜</button>
+        <button data-page-node-id="jO8V4lPotFUyFa8nNqGF78" class="out-tab" data-o="prc"><!--pnid:ZO4zT99MtwRxqX99j8phtZ-->调价单</button>
+        <button data-page-node-id="zoBwMKzy0af9Z7xOI7pEAe" class="out-tab" data-o="ful"><!--pnid:LKO8rQVeyy8ZoI7bn3Gxd6-->履约单</button>
+        <button data-page-node-id="99raeCH5e0pTLnYw4EnW8X" class="out-tab" data-o="trf"><!--pnid:oUUE3zf3sDFhyMCb4vbH5J-->流量包</button>
+      </div>
+      <div data-page-node-id="CizdVN0G7nM60CAFNJd619" class="out-body" id="outBody">
+        <div data-page-node-id="HauGK5o9b4ngvYMmbjFTAJ" class="out-empty"><!--pnid:9MHZSlAyd8qfJvRhTbzcHo-->Agent 产出将实时注入此处</div>
+      </div>
+    </div>
+  </div>
+
+  <!--pnid:N1XKuOE1hCLfUhd4OtedgV--><!-- ============ 底：数据中台 ============ -->
+  <div data-page-node-id="DlHJ0NGCHXR6A5bs0HBHau" class="card kpi-bar">
+    <div data-page-node-id="kdOVqYnsc3dxiTdzWwahk2" class="card-h"><!--pnid:er1hWVuSOPbwtKVzORCx8Z-->数据中台 <span data-page-node-id="74YptAAt4MMX5ezfRIY9t6" class="en"><!--pnid:d8ASM2hMGUeWk5f0Wem34R-->Data Middleware · 90+ 店铺实时数据回流</span></div>
+    <div data-page-node-id="MIIWDHfgjqxsb1lKkGXywh" class="kpis">
+      <div data-page-node-id="pDCWsdhYEnx4zcMl5Op9XY" class="kpi"><div data-page-node-id="n3yCyewkUXEoxhblvzNzi0" class="k-l"><!--pnid:IvciHxXfDbfF38L6ZHowVA-->月 GMV</div><div data-page-node-id="hnIsWCgHLJZeRKd7QcHeRP" class="k-v" id="k-gmv"><!--pnid:zmQWcA1kq17FPj72MhZ98R-->$0</div><div data-page-node-id="4ac2d3C6tvW8bwh1Pi697V" class="k-d" id="d-gmv"><!--pnid:8DhVKe6mQby1PwHCXOEUGA-->—</div></div>
+      <div data-page-node-id="BElF92gMeAUhn7kVdlSAx1" class="kpi"><div data-page-node-id="Z8sgJLp996mO11R2vILjaI" class="k-l"><!--pnid:zhnWZQq8jNj0AyCaKSQiBN-->综合毛利率</div><div data-page-node-id="0MD033lvDiqGdwxfkCGFOH" class="k-v" id="k-margin"><!--pnid:ThEgpv3qUpLDOLlPptSnJQ-->—</div><div data-page-node-id="mzrsUobrFlGrxAzE7pKo5p" class="k-d" id="d-margin"><!--pnid:WNwo0SPWl3hbBfN0JQN9xI-->—</div></div>
+      <div data-page-node-id="Hpcgaz6Kd2idiQ5IFIV6S0" class="kpi"><div data-page-node-id="G2sgPlSqe5CdGeebzIJBPs" class="k-l"><!--pnid:GMJqpiy25PspAHlfKmVoE6-->获客成本 CAC</div><div data-page-node-id="uVvdtle16VFRyMkPtJiqCa" class="k-v" id="k-cac"><!--pnid:yBUhKmj3vl89YXGmXcjFJV-->—</div><div data-page-node-id="a6NZZIeGrREbquWyBTqmsX" class="k-d" id="d-cac"><!--pnid:qx0awrrhxf7Rb75VzOIUyV-->—</div></div>
+      <div data-page-node-id="vW5TU99xQkWci6J2ZrU12P" class="kpi"><div data-page-node-id="1yffEC7QPAmvffzhGBWq2U" class="k-l"><!--pnid:cWokibCf22jBneUtqNhONq-->复购率</div><div data-page-node-id="NbLjG7jUinMAnapQvDVrm2" class="k-v" id="k-rep"><!--pnid:FNosTQ6UrsEmisAbYGRTxJ-->—</div><div data-page-node-id="iJuaHEVfeSM8zNIVqoPSzX" class="k-d" id="d-rep"><!--pnid:R7meoxVLEnhTxw3KulssxC-->—</div></div>
+      <div data-page-node-id="rwCTu7DQeD37ObiWmwQq6b" class="kpi"><div data-page-node-id="nGk5PYKzTyiIIrN5g9p6NS" class="k-l"><!--pnid:AQPGMD8v1vi8HFSMoeXO2V-->库存周转</div><div data-page-node-id="O1OXxw3Q4HTDvZUFADi1BW" class="k-v" id="k-turn"><!--pnid:0mXYzPFBOGeMScw95z9mD2-->—</div><div data-page-node-id="8Wx3AbBvUnFpfsIZaYwFNQ" class="k-d" id="d-turn"><!--pnid:I547mkoWZmRxvMfEQDiMAC-->—</div></div>
+      <div data-page-node-id="pn3MondlQsOJR3ah2JTx2K" class="goal-track">
+        <div data-page-node-id="382a3SYy9FFV1yYc6RiO6t" class="g-t"><span data-page-node-id="nT3IUJWa99X10nM9gUmGJz"><!--pnid:JpaxphZKCaPx0v0fZiujaO-->目标达成进度</span><b data-page-node-id="JcZvUfD2ZXZUy44JTAz9PC" id="goalLabel"><!--pnid:kKQ7NCDxsWtDpXSBFU6cAn-->—</b></div>
+        <div data-page-node-id="egEBhCXo7860UfAM5WmnsM" class="track"><i data-page-node-id="yk7GUd97btuKKhzxMhwJg4" id="trackFill"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div data-page-node-id="rs3uDdhkgYR5R9dlTAbezU" class="banner" id="banner">
+    <span data-page-node-id="goFmGfNwYdPDvOpCnSteJp" class="b-ic"><!--pnid:8Cpwt5cuX36UMpx7oShbp7-->🏆</span>
+    <span data-page-node-id="dB1vwHuJVpIDd8HYq0623L" id="bannerText"></span>
+  </div>
+
+</div>
+
+<footer data-page-node-id="Shdd9meV4qPWlABbzhlBgO">
+  <b data-page-node-id="mqVicykB9rdloQmBKHvnF3"><!--pnid:7w1rFAFSw4oZGPLm8mGXBI-->SellerPilot OS</b><!--pnid:5Buv2hXgjMRU0cEpWGpQrl--> — Marguerite &amp; Asbury · 跨境电商"自动驾驶系统"演示版 · Orchestrator（中央调度）→ Selection / Pricing / Fulfillment / Traffic 四大 Agent → Federation Protocol（联邦协议）→ Data Middleware（数据中台）<br data-page-node-id="4YF1u8WLdwBIIzNF9ApDYN"><!--pnid:6cSOC987pJgENyJnKjB2nW-->
+  本页为交互演示，全部数据为剧本模拟 · 商务合作 cofounder@margueriteasbury.com
+</footer>
+
+<script data-page-node-id="ZlzbPHvp05tmgbDyb6gneP" data-pnid-children="VEch0QsNUKk6KfHkPxoUSV">
+"use strict";
+const $ = id => document.getElementById(id);
+
+/* ================= 剧本数据 ================= */
+const SCENARIOS = [
+  {
+    name: '本月利润提升 20%',
+    goalLabel: '利润提升',
+    trackTarget: 20, unit: '%',
+    kpi: {
+      gmv:   { from: 860000, to: 925000, fmt: v => '$' + (v/1000).toFixed(0) + 'K', delta: '+7.6%（提价+选品优化）' },
+      margin:{ from: 22.4, to: 27.1, fmt: v => v.toFixed(1) + '%', delta: '+4.7pt', up: true },
+      cac:   { from: 6.8,  to: 4.3,  fmt: v => '$' + v.toFixed(2), delta: '-36.8%（达人置换）', down: true },
+      rep:   { from: 18.2, to: 21.5, fmt: v => v.toFixed(1) + '%', delta: '+3.3pt（联邦换量）', up: true },
+      turn:  { from: 38,   to: 33,   fmt: v => v.toFixed(0) + ' 天', delta: '-5 天', down: true },
+    },
+    plan: [
+      { ic:'🔍', agent:'sel', name:'选品 Agent · 结构优化', desc:'淘汰 12 个低毛利 SKU，聚焦 8 个 S 级潜力款' },
+      { ic:'💲', agent:'prc', name:'定价 Agent · 毛利修复', desc:'对 46 个价格点做带内高位重定价' },
+      { ic:'📦', agent:'ful', name:'履约 Agent · 降本提速', desc:'海运转卡航 + 冻结滞销补货' },
+      { ic:'📣', agent:'trf', name:'流量 Agent · CAC 置换', desc:'付费投流 → 达人置换 + 联邦换量' },
+    ],
+    logs: {
+      sel: [
+        '加载 90+ 店铺近 90 天销售数据 … 14,203 SKU',
+        '多因子模型跑批：需求/竞争/价格/内容/供给/履约',
+        '识别低毛利 SKU 12 个 → 建议淘汰，释放资金 ¥86K',
+        '<span class="hl">S 级潜力款 8 个，平均爆品概率 81%</span>',
+        '供给校验：合作工厂产能可承接翻单 ✓',
+        '<span class="ok">选品结构优化完成，产出选品榜</span>',
+      ],
+      prc: [
+        '拉取竞对价格带快照 … 6 平台 / 214 竞品',
+        '弹性模型校准：需求价格弹性 ε = -1.24',
+        '重定价 46 个价格点，毛利修复 +4.7pt',
+        '毫秒级护栏生效：保底价 = 到岸成本 ÷ (1−佣金−目标毛利)',
+        '<span class="hl">高峰时段动态加价 3.2%，转化损失 &lt;0.8%</span>',
+        '<span class="ok">调价单已推送 90+ 店铺执行</span>',
+      ],
+      ful: [
+        '在途库存盘点 … 7 条头程线路',
+        '海运整柜(30天) → 卡航(12天) 切换 3 条线路',
+        '滞销 SKU 补货单全部冻结，释放现金流 $52K',
+        '畅销款安全库存重算：日销 × (周期+15天)',
+        'LA 仓 / 中东仓 分仓比例调整为 72 : 28',
+        '<span class="ok">库存周转 38 → 33 天</span>',
+      ],
+      trf: [
+        '付费投流 ROI 复盘：边际 CAC $6.8 → 建议压缩',
+        '达人库匹配：1000+ 达人按品类/粉丝画像筛选',
+        '匹配成功 37 位达人 → 寄样置换（成本≈运费）',
+        '直播排期：本周 5 场，主打 S 级潜力款',
+        '<span class="hl">联邦协议：与 4 家非竞争商户互换访问权</span>',
+        '<span class="ok">CAC $6.8 → $4.3，产出流量包</span>',
+      ],
+    },
+    outs: {
+      sel: [
+        { p: 88, n: '家用迷你封口机（2 件装）', s: '竞对带 $14.9–24.9 · 供给稳定', b: 'S', bc: 'var(--ok)' },
+        { p: 84, n: '硅胶折叠沥水篮', s: '内容适配 92 · 直播演示效果强', b: 'S', bc: 'var(--ok)' },
+        { p: 79, n: 'LED 化妆镜（带收纳）', s: '需求热度上升 · 毛利空间足', b: 'A', bc: 'var(--brand)' },
+        { p: 71, n: '宠物理毛手套', s: '竞争适中 · 建议达人短视频起量', b: 'A', bc: 'var(--brand)' },
+        { p: 66, n: '磁性遮光窗帘条', s: '先做 2000 元极简验证', b: 'B', bc: 'var(--warn)' },
+      ],
+      prc: [
+        { a: '封口机 $16.9', b: '$18.7', why: '带内高位仍具转化' },
+        { a: '化妆镜 $21.5', b: '$23.9', why: '竞对带头部缺货' },
+        { a: '沥水篮 $12.9', b: '$13.5', why: '高峰时段 +3.2%' },
+        { a: '宠物手套 $9.9', b: '$9.6', why: '引流款让利 0.3' },
+        { a: '窗帘条 $8.5', b: '$7.9', why: '清货梯度第一档' },
+      ],
+      ful: [
+        { a: '封口机 LA 仓', b: '补 900 件', why: '日销 38 × (7+15) 天' },
+        { a: '线路：美西整柜', b: '→ 卡航', why: '30天 → 12天，断货风险解除' },
+        { a: '滞销 SKU × 12', b: '补货冻结', why: '释放现金流 $52K' },
+        { a: '中东仓占比', b: '28%', why: '迪拜/沙特单量上升' },
+      ],
+      trf: [
+        { a: '达人匹配', b: '37 / 1000+', why: '家居品类 · 粉丝画像匹配' },
+        { a: '直播排期', b: '5 场/周', why: '主打 S 级款，目标 GMV $18K' },
+        { a: '联邦换量', b: '4 家商户', why: '非竞争类目：文具/汽配/园艺' },
+        { a: '内容脚本', b: 'AI 生成 12 条', why: '使用前后对比 + 场景短片' },
+      ],
+    },
+    fed: [
+      '家居店「恋家优选」 ⇄ 文具店「MusePen」：互换 1,200 访问权 · 当量 $180',
+      '厨具店「KitchenLab」 ⇄ 家居店（本商户）：互换 2,400 访问权 · 当量 $360',
+      '园艺店「GreenPots」 ⇄ 家居店（本商户）：互换 900 访问权 · 当量 $135',
+      '会员互通：本店积分在他店可抵扣，跨店复购 +3.3pt',
+    ],
+    banner: '目标达成：<b>利润 +20.8%</b>（毛利 +4.7pt × CAC −36.8% 联合贡献）· Orchestrator 已转入持续监控',
+  },
+  {
+    name: '30 天清掉滞销库存回款',
+    goalLabel: '滞销清空',
+    trackTarget: 85, unit: '%',
+    kpi: {
+      gmv:   { from: 860000, to: 1010000, fmt: v => '$' + (v/1000).toFixed(0) + 'K', delta: '清货专场拉动', up: true },
+      margin:{ from: 22.4, to: 19.8, fmt: v => v.toFixed(1) + '%', delta: '-2.6pt（让利换现金）' },
+      cac:   { from: 6.8,  to: 3.9,  fmt: v => '$' + v.toFixed(2), delta: '-42.6%（直播清货）', down: true },
+      rep:   { from: 18.2, to: 19.0, fmt: v => v.toFixed(1) + '%', delta: '+0.8pt', up: true },
+      turn:  { from: 62,   to: 34,   fmt: v => v.toFixed(0) + ' 天', delta: '-28 天', down: true },
+    },
+    plan: [
+      { ic:'🔍', agent:'sel', name:'选品 Agent · 滞销诊断', desc:'识别 31 个滞销 SKU，分级 A/B/C 清货优先级' },
+      { ic:'💲', agent:'prc', name:'定价 Agent · 清货梯度', desc:'三档降价曲线，边际清仓收益最大化' },
+      { ic:'📦', agent:'ful', name:'履约 Agent · 回款优先', desc:'畅销款补货冻结，仓容全部让给清货' },
+      { ic:'📣', agent:'trf', name:'流量 Agent · 清货专场', desc:'达人清货专场直播 + 联邦流量注入' },
+    ],
+    logs: {
+      sel: [
+        '滞销判定：90 天动销 &lt; 阈值 → 命中 31 个 SKU',
+        '滞销分级：A 级(可救)9 / B 级(折扣清)14 / C 级(打包出)8',
+        '账面占用资金 $186K → 制定 30 天回收计划',
+        '<span class="hl">C 级建议打包转售给 2 位联邦商户</span>',
+        '<span class="ok">滞销诊断完成，清货优先级已产出</span>',
+      ],
+      prc: [
+        '清货定价 = 边际收益最大化：先降 15% 观察动销',
+        'A 级 9 个 SKU：−15% 试水 7 天',
+        'B 级 14 个 SKU：−30% + 组合装搭售',
+        '<span class="hl">C 级 8 个 SKU：打包价 3.5 折 → 联邦内部消化</span>',
+        '价格护栏：全部高于可变成本，确保每单回收现金',
+        '<span class="ok">清货梯度已上线，预计 30 天回收 $131K</span>',
+      ],
+      ful: [
+        '仓容告急品类 → 暂停所有非清货入库',
+        '畅销款补货单冻结 2 周（让位清货）',
+        '清货 SKU 合并托盘，免却单件拣配成本',
+        'C 级打包件直发联邦商户仓，跳过零售端',
+        '<span class="ok">仓容释放 34%，周转 62 → 34 天</span>',
+      ],
+      trf: [
+        '清货专场直播排期：每周 3 场 × 4 周',
+        '匹配擅长"捡漏"人设达人 22 位',
+        '<span class="hl">联邦流量注入：5 家商户清货专区互相导流</span>',
+        '优惠券策略：买清货款送畅销款券（带动正价款）',
+        '<span class="ok">清货 GMV 预估 $131K，产出流量包</span>',
+      ],
+    },
+    outs: {
+      sel: [
+        { p: 91, n: 'A 级 · 夏季凉感毯 240 条', s: '−15% 可救：需求仍在，去年定价过高', b: '救', bc: 'var(--brand)' },
+        { p: 74, n: 'B 级 · 节庆餐具组合 610 套', s: '−30% + 搭售畅销款', b: '折', bc: 'var(--warn)' },
+        { p: 52, n: 'B 级 · 健身弹力带 890 件', s: '组合装清货 · 达人专场主推', b: '折', bc: 'var(--warn)' },
+        { p: 33, n: 'C 级 · 旧款加湿器 430 台', s: '3.5 折打包 → 联邦商户', b: '转', bc: 'var(--bad)' },
+      ],
+      prc: [
+        { a: '凉感毯 $29.9', b: '$25.4', why: 'A 级 −15% 试水 7 天' },
+        { a: '餐具组合 $19.9', b: '$13.9', why: 'B 级 −30%' },
+        { a: '弹力带 $12.9', b: '$9.9 × 3件装', why: '组合搭售提客单' },
+        { a: '加湿器（打包）', b: '3.5 折', why: '联邦内部消化，现金回收' },
+      ],
+      ful: [
+        { a: '仓容', b: '释放 34%', why: '清货合并托盘' },
+        { a: '畅销款补货', b: '冻结 2 周', why: '让位清货出库' },
+        { a: 'C 级打包件', b: '直发联邦仓', why: '跳过零售端物流' },
+      ],
+      trf: [
+        { a: '清货专场', b: '12 场/4 周', why: '捡漏人设达人 22 位' },
+        { a: '联邦清货专区', b: '5 店联投', why: '互相导流，流量当量互换' },
+        { a: '券策略', b: '清货→正价款', why: '买清货送畅销券' },
+      ],
+    },
+    fed: [
+      '联邦打包收购：本商户 C 级滞销 8 SKU → 2 位商户接盘 · 回款 $21K',
+      '清货专区导流：5 家商户互相注入访问权 · 当量 $900/周',
+      '会员互通：清货券跨店可用，带动他店正价款转化',
+    ],
+    banner: '目标达成：<b>滞销库存 86% 清空</b> · 回收现金 $131K · 周转 62 → 34 天 · 剩余 C 级已转入联邦消化',
+  },
+  {
+    name: '新品 30 天打爆美国站',
+    goalLabel: '新品打爆',
+    trackTarget: 78, unit: '%',
+    kpi: {
+      gmv:   { from: 860000, to: 968000, fmt: v => '$' + (v/1000).toFixed(0) + 'K', delta: '新品贡献 $86K', up: true },
+      margin:{ from: 22.4, to: 24.9, fmt: v => v.toFixed(1) + '%', delta: '+2.5pt', up: true },
+      cac:   { from: 6.8,  to: 5.1,  fmt: v => '$' + v.toFixed(2), delta: '-25%（达人矩阵）', down: true },
+      rep:   { from: 18.2, to: 20.1, fmt: v => v.toFixed(1) + '%', delta: '+1.9pt', up: true },
+      turn:  { from: 38,   to: 31,   fmt: v => v.toFixed(0) + ' 天', delta: '-7 天', down: true },
+    },
+    plan: [
+      { ic:'🔍', agent:'sel', name:'选品 Agent · 新品立项', desc:'多因子测算 S 级新品，锁定首发 SKU 与备货' },
+      { ic:'💲', agent:'prc', name:'定价 Agent · 渗透爬坡', desc:'低价起步 → 权重爬升 → 分三档回调' },
+      { ic:'📦', agent:'ful', name:'履约 Agent · 小批快翻', desc:'首批小批量入仓 + 翻单预案预授权' },
+      { ic:'📣', agent:'trf', name:'流量 Agent · 达人矩阵', desc:'120 达人寄样矩阵 + 直播首秀排期' },
+    ],
+    logs: {
+      sel: [
+        '新品立项评审：迷你封口机（2 件装）',
+        '爆品概率测算：88%（需求 82/价格 78/竞争 90）',
+        '<span class="hl">建议：首发 600 件 + 预授权翻单 1,800 件</span>',
+        '工厂产能确认：7 天可交付翻单 ✓',
+        '<span class="ok">新品立项完成，进入打爆流程</span>',
+      ],
+      prc: [
+        '渗透定价：首发 $14.9（带内低位）抢权重',
+        '爬坡计划：D7 → $15.9 / D14 → $17.9 / D21 → $18.7',
+        '竞对监控：每 15 分钟扫描 214 竞品价格带',
+        '<span class="hl">若竞对降价 &gt;8%：毫秒级跟随 + 券补偿</span>',
+        '<span class="ok">三档爬坡已排程，护栏就位</span>',
+      ],
+      ful: [
+        '首批 600 件：空运入 LA 仓（7 天上架）',
+        '翻单 1,800 件：预授权，D5 数据达标自动触发',
+        '断货红线：库存 &lt; 9 天日销 → 立即空运补口',
+        '<span class="hl">翻单切换海运整柜，头程成本 −42%</span>',
+        '<span class="ok">小批快翻链路就绪</span>',
+      ],
+      trf: [
+        '达人矩阵：120 位寄样（腰部 80 + 头部 8 + 素人 32）',
+        '内容脚本：AI 生成「封口前后对比」15 秒短视频 × 20',
+        '直播首秀：D3 起连续 5 天，展厅实景直播',
+        '<span class="hl">联邦预告：新品上市访问权互换已预约 3 家</span>',
+        '<span class="ok">达人矩阵排期完成，目标首月 GMV $86K</span>',
+      ],
+    },
+    outs: {
+      sel: [
+        { p: 88, n: '★ 新品：迷你封口机（2 件装）', s: '首发 600 件 + 预授权翻单 1,800 件', b: 'S', bc: 'var(--ok)' },
+        { p: 81, n: '辅助款：硅胶收纳垫', s: '与新品搭售，提客单 +18%', b: 'S', bc: 'var(--ok)' },
+        { p: 72, n: '储备款：LED 化妆镜', s: '新品起量后接棒第二波', b: 'A', bc: 'var(--brand)' },
+      ],
+      prc: [
+        { a: 'D0 首发', b: '$14.9', why: '带内低位抢权重' },
+        { a: 'D7 爬坡', b: '$15.9', why: '评论 &gt;50 后回调' },
+        { a: 'D14 爬坡', b: '$17.9', why: '转化率稳定在 3.2%+' },
+        { a: 'D21 目标', b: '$18.7', why: '毛利修复到位' },
+      ],
+      ful: [
+        { a: '首批 600 件', b: '空运 7 天', why: '抢上架时效' },
+        { a: '翻单 1,800 件', b: '预授权', why: 'D5 数据达标自动触发' },
+        { a: '断货红线', b: '&lt;9 天日销', why: '空运补口兜底' },
+        { a: '翻单头程', b: '海运整柜', why: '成本 −42%' },
+      ],
+      trf: [
+        { a: '达人寄样', b: '120 位', why: '腰部 80 + 头部 8 + 素人 32' },
+        { a: '内容脚本', b: 'AI 生成 20 条', why: '封口前后对比 15s' },
+        { a: '直播首秀', b: 'D3–D7 连播', why: '展厅实景 + 限时价' },
+        { a: '联邦预约', b: '3 家商户', why: '新品访问权互换' },
+      ],
+    },
+    fed: [
+      '新品互换预约：3 家非竞争商户预订新品访问权 · 当量 $520',
+      '首秀导流：联邦商户首页位互换 · 当量 $300/天',
+      '评论互导：联邦会员好评回流，新品初始信任分 +27%',
+    ],
+    banner: '目标达成：<b>新品 30 天打爆</b> · 首月 GMV $86K · 爆品概率 88% 兑现 · 翻单已触发第 2 批',
+  },
+];
+
+/* ================= Agent 定义 ================= */
+const AGENTS = [
+  { id:'sel', name:'选品 Agent', en:'Selection Agent', ic:'🔍', color:'#4D9FFF' },
+  { id:'prc', name:'定价 Agent', en:'Pricing Agent',   ic:'💲', color:'#3ECF8E' },
+  { id:'ful', name:'履约 Agent', en:'Fulfillment Agent', ic:'📦', color:'#F5B94A' },
+  { id:'trf', name:'流量 Agent', en:'Traffic Agent',   ic:'📣', color:'#9B7BFF' },
+];
+
+let scenarioIdx = 0, running = false, timers = [], fedTimer = null;
+const outputs = { sel: [], prc: [], ful: [], trf: [] };
+let curOut = 'sel';
+
+/* ================= 初始化 UI ================= */
+function buildAgents(){
+  $('agents').innerHTML = AGENTS.map(a => `
+    <div class="agent" id="ag-${a.id}">
+      <div class="a-head">
+        <div class="a-ic">${a.ic}</div>
+        <div><div class="a-name">${a.name}</div><div class="a-en">${a.en}</div></div>
+        <span class="a-st" id="st-${a.id}">待命</span>
+      </div>
+      <div class="a-log" id="log-${a.id}"><span style="color:#4A5568">// 日志流待启动…</span></div>
+      <div class="a-out" id="out-${a.id}">—</div>
+    </div>`).join('');
+}
+buildAgents();
+
+/* 目标选择 */
+document.querySelectorAll('#chips .chip').forEach(ch => {
+  ch.onclick = () => {
+    if (running) return;
+    document.querySelectorAll('#chips .chip').forEach(c => c.classList.remove('on'));
+    ch.classList.add('on');
+    scenarioIdx = +ch.dataset.g;
+    $('goalInput').value = SCENARIOS[scenarioIdx].name;
+  };
+});
+
+/* 产出 tabs */
+document.querySelectorAll('.out-tab').forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll('.out-tab').forEach(x => x.classList.remove('on'));
+    t.classList.add('on'); curOut = t.dataset.o; renderOut();
+  };
+});
+
+/* ================= 主流程 ================= */
+function start(){
+  if (running) return;
+  running = true;
+  $('runBtn').disabled = true;
+  $('sysDot').classList.add('busy');
+  $('sysText').textContent = '自动驾驶运行中 · Orchestrator 调度里…';
+  $('banner').classList.remove('show');
+  $('fedBox').innerHTML = '<div style="font-size:12px;color:var(--dim);text-align:center;padding:18px 4px">等待 Agent 完成…</div>';
+  const S = SCENARIOS[scenarioIdx];
+
+  // T+0 目标解析
+  $('sysText').textContent = 'Orchestrator：解析目标 →「' + S.name + '」';
+  setTimeout(() => {
+    // T+600ms 任务拆解
+    $('planBox').innerHTML = S.plan.map((p, i) => `
+      <div class="task" id="task-${i}">
+        <div class="t-ic">${p.ic}</div>
+        <div class="t-body"><div class="t-name">${p.name}</div><div class="t-desc">${p.desc}</div></div>
+        <span class="t-st" id="tst-${i}">排队</span>
+      </div>`).join('');
+    $('sysText').textContent = '任务链已下发：4 个 Agent 并行执行';
+  }, 700);
+
+  // T+1.4s 四 Agent 并行启动
+  setTimeout(() => {
+    S.plan.forEach((p, i) => { const el = $('task-' + i); if (el) { el.classList.add('running'); $('tst-' + i).textContent = '执行中'; } });
+    AGENTS.forEach((a, k) => {
+      const el = $('ag-' + a.id); el.classList.add('working'); el.classList.remove('done');
+      $('st-' + a.id).textContent = '工作中';
+      $('log-' + a.id).innerHTML = '';
+      $('out-' + a.id).innerHTML = '—';
+      streamLogs(a.id, S.logs[a.id], 900 + k * 350);
+    });
+  }, 1500);
+}
+
+function streamLogs(agentId, lines, baseDelay){
+  let i = 0;
+  const push = () => {
+    if (i >= lines.length) {
+      finishAgent(agentId, lines.length);
+      return;
+    }
+    const log = $('log-' + agentId);
+    const ts = new Date();
+    const ms = String(ts.getMilliseconds()).padStart(3, '0');
+    const tm = `${String(ts.getHours()).padStart(2,'0')}:${String(ts.getMinutes()).padStart(2,'0')}:${String(ts.getSeconds()).padStart(2,'0')}.${ms}`;
+    const div = document.createElement('div');
+    div.innerHTML = `<span class="tm">[${tm}]</span> ${lines[i]}`;
+    log.appendChild(div); log.scrollTop = log.scrollHeight;
+    i++;
+    timers.push(setTimeout(push, 280 + Math.random() * 420));
+  };
+  timers.push(setTimeout(push, baseDelay));
+}
+
+function finishAgent(agentId, n){
+  const a = AGENTS.find(x => x.id === agentId);
+  const el = $('ag-' + agentId);
+  el.classList.remove('working'); el.classList.add('done');
+  $('st-' + agentId).textContent = '已完成 ✓';
+  const outs = SCENARIOS[scenarioIdx].outs[agentId];
+  outputs[agentId] = outs;
+  const outLine = {
+    sel: `产出：<b>选品榜</b>（${outs.length} 条）`,
+    prc: `产出：<b>调价单</b>（${outs.length} 条）`,
+    ful: `产出：<b>履约单</b>（${outs.length} 条）`,
+    trf: `产出：<b>流量包</b>（${outs.length} 条）`,
+  }[agentId];
+  $('out-' + agentId).innerHTML = outLine;
+  // 任务状态
+  const idx = AGENTS.findIndex(x => x.id === agentId);
+  const task = $('task-' + idx);
+  if (task) { task.classList.remove('running'); task.classList.add('done'); $('tst-' + idx).textContent = '完成'; }
+  if (curOut === agentId) renderOut();
+  // 全部完成？
+  if (AGENTS.every(x => $('ag-' + x.id).classList.contains('done'))) {
+    setTimeout(allDone, 600);
+  }
+}
+
+function allDone(){
+  $('sysDot').classList.remove('busy');
+  $('sysText').textContent = '自动驾驶完成 · 持续监控中';
+  const S = SCENARIOS[scenarioIdx];
+  // KPI 动画
+  Object.entries(S.kpi).forEach(([k, v]) => animateKpi(k, v));
+  // 联邦流水
+  let fi = 0;
+  $('fedBox').innerHTML = '';
+  const pushFed = () => {
+    if (fi >= S.fed.length) { clearInterval(fedTimer); return; }
+    const div = document.createElement('div');
+    div.className = 'fed-item';
+    div.innerHTML = `🔗 <span>${S.fed[fi]}</span>`;
+    $('fedBox').appendChild(div);
+    fi++;
+  };
+  pushFed();
+  fedTimer = setInterval(pushFed, 900);
+  // 达成横幅
+  $('bannerText').innerHTML = S.banner;
+  $('banner').classList.add('show');
+  running = false;
+  $('runBtn').disabled = false;
+}
+
+function animateKpi(key, cfg){
+  const el = $('k-' + key), dl = $('d-' + key);
+  const dur = 1600, t0 = performance.now();
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const step = now => {
+    const t = Math.min(1, (now - t0) / dur);
+    const v = cfg.from + (cfg.to - cfg.from) * ease(t);
+    el.textContent = cfg.fmt(v);
+    if (t < 1) requestAnimationFrame(step);
+    else {
+      dl.textContent = cfg.delta;
+      el.classList.remove('up', 'down');
+      if (cfg.up) el.classList.add('up');
+      if (cfg.down) el.classList.add('down');
+    }
+  };
+  requestAnimationFrame(step);
+  // 进度条
+  const S = SCENARIOS[scenarioIdx];
+  $('goalLabel').textContent = `${S.goalLabel} ${S.trackTarget}${S.unit}`;
+  setTimeout(() => { $('trackFill').style.width = '100%'; }, 300);
+}
+
+function renderOut(){
+  const body = $('outBody');
+  const list = outputs[curOut] || [];
+  if (!list.length) {
+    body.innerHTML = '<div class="out-empty">该 Agent 尚未产出 — 启动自动驾驶后实时注入</div>';
+    return;
+  }
+  if (curOut === 'sel') {
+    body.innerHTML = list.map(x => `
+      <div class="sku">
+        <span class="s-prob" style="color:${x.bc}">${x.p}%</span>
+        <div class="s-name">${x.n}<div class="s-sub">${x.s}</div></div>
+        <span class="s-badge" style="background:${x.bc};color:#0E1116">${x.b}</span>
+      </div>`).join('');
+  } else {
+    body.innerHTML = list.map(x => `
+      <div class="line-item">
+        <span><b>${x.a}</b> <span class="arrow">→</span> <b>${x.b}</b></span>
+        <span class="why">${x.why}</span>
+      </div>`).join('');
+  }
+}
+
+function resetAll(){
+  timers.forEach(clearTimeout); timers = [];
+  if (fedTimer) clearInterval(fedTimer);
+  running = false;
+  $('runBtn').disabled = false;
+  $('sysDot').classList.remove('busy');
+  $('sysText').textContent = '系统就绪 · 等待商户目标';
+  $('planBox').innerHTML = '<div style="font-size:12.5px;color:var(--dim);text-align:center;padding:26px 6px">点击「启动自动驾驶」<br>Orchestrator 将把目标拆解为任务链</div>';
+  $('fedBox').innerHTML = '<div style="font-size:12px;color:var(--dim);text-align:center;padding:18px 4px">任务完成后<br>非竞争商户开始互换用户访问权</div>';
+  $('banner').classList.remove('show');
+  $('trackFill').style.width = '0%';
+  $('goalLabel').textContent = '—';
+  AGENTS.forEach(a => {
+    const el = $('ag-' + a.id); el.classList.remove('working', 'done');
+    $('st-' + a.id).textContent = '待命';
+    $('log-' + a.id).innerHTML = '<span style="color:#4A5568">// 日志流待启动…</span>';
+    $('out-' + a.id).innerHTML = '—';
+  });
+  Object.keys(outputs).forEach(k => outputs[k] = []);
+  ['gmv','margin','cac','rep','turn'].forEach(k => { $('d-' + k).textContent = '—'; });
+  $('k-gmv').textContent = '$0'; $('k-margin').textContent = '—'; $('k-cac').textContent = '—';
+  $('k-rep').textContent = '—'; $('k-turn').textContent = '—';
+  renderOut();
+}
+renderOut();
+</script>
+</body>
+</html>
