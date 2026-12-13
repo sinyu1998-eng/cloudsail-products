@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html data-page-node-id="5OQ6lo4pT4yixWJcuc2QWn" lang="zh">
+<head data-page-node-id="Btq0y08LbKzEYDQw8ZKS55">
+
+<meta data-page-node-id="3VLSUBuuPj04lWtTsmNrFg" charset="UTF-8">
+<meta data-page-node-id="nSh9Fe2PGpsooSVbUwTjrG" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="FUXElsFxCbJWln8OW7GSva" data-pnid-children="TM6c81crjt9P8ClHYmDbiC">FactoryBridge · 工厂跨国接单系统</title>
+<style data-page-node-id="bczKDrjH0KbGGUuwOqF9ra" data-pnid-children="4g0JWFuDdC3HClt0BkNAYk">
+:root{
+  --bg:#f4f6f8; --card:#ffffff; --ink:#1a2332; --sub:#5b6b7f; --line:#e3e8ee;
+  --brand:#0f766e; --brand2:#0d9488; --brand-soft:#e6f5f3;
+  --amber:#b45309; --amber-soft:#fef3c7;
+  --blue:#1d4ed8; --blue-soft:#e0eaff;
+  --red:#b91c1c; --red-soft:#fee2e2;
+  --green:#15803d; --green-soft:#dcfce7;
+  --gray-soft:#eef1f5; --radius:12px;
+  --shadow:0 1px 3px rgba(16,24,40,.08),0 4px 16px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.55}
+button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:14px}
+input,select,textarea{font-family:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:9px 12px;width:100%;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand-soft);border-color:var(--brand2)}
+label{display:block;font-weight:600;font-size:12.5px;color:var(--sub);margin:12px 0 5px}
+/* ---------- header ---------- */
+header{background:#0b3d38;color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.hd{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:12px 20px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:.2px}
+.logo .mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#14b8a6,#0f766e);display:flex;align-items:center;justify-content:center;font-size:16px}
+.logo small{font-weight:500;font-size:11px;opacity:.75;display:block;letter-spacing:.5px}
+.role-switch{display:flex;background:rgba(255,255,255,.12);border-radius:10px;padding:3px;margin-left:8px}
+.role-switch button{color:#cfe8e4;padding:7px 16px;border-radius:8px;font-weight:600}
+.role-switch button.on{background:#fff;color:#0b3d38}
+.hd .spacer{flex:1}
+.fx-btn,.lang-btn,.reset-btn{color:#d9efec;border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:6px 12px;font-weight:600;font-size:13px}
+.fx-btn:hover,.lang-btn:hover,.reset-btn:hover{background:rgba(255,255,255,.12)}
+.role-badge{font-size:11.5px;background:var(--amber-soft);color:var(--amber);border-radius:20px;padding:3px 10px;font-weight:700}
+/* ---------- layout ---------- */
+main{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.tabs button{padding:9px 18px;border-radius:10px;font-weight:600;color:var(--sub);background:transparent;border:1px solid transparent}
+.tabs button:hover{background:#e9edef}
+.tabs button.on{background:var(--brand);color:#fff;box-shadow:0 2px 8px rgba(15,118,110,.3)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:16px}
+.card h3{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.muted{color:var(--sub)} .small{font-size:12.5px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:860px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.stat .num{font-size:24px;font-weight:800;margin-top:2px}
+.stat .lbl{font-size:12px;color:var(--sub);font-weight:600}
+.stat .trend{font-size:11.5px;margin-top:4px;color:var(--green);font-weight:600}
+/* badges */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;border-radius:20px;padding:3px 10px;white-space:nowrap}
+.b-new{background:var(--blue-soft);color:var(--blue)} .b-quoted{background:var(--amber-soft);color:var(--amber)}
+.b-accepted{background:var(--green-soft);color:var(--green)} .b-rejected{background:var(--red-soft);color:var(--red)}
+.b-gray{background:var(--gray-soft);color:var(--sub)}
+.b-sampling{background:var(--amber-soft);color:var(--amber)} .b-producing{background:var(--blue-soft);color:var(--blue)}
+.b-qc{background:#f3e8ff;color:#7e22ce} .b-shipped{background:#e0f2fe;color:#0369a1} .b-delivered{background:var(--green-soft);color:var(--green)}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:9px;font-weight:700;font-size:13.5px}
+.btn-p{background:var(--brand);color:#fff} .btn-p:hover{background:var(--brand2)}
+.btn-o{border:1.5px solid var(--brand);color:var(--brand)} .btn-o:hover{background:var(--brand-soft)}
+.btn-g{background:var(--gray-soft);color:var(--sub)} .btn-g:hover{background:#e2e7ee}
+.btn-danger{background:var(--red-soft);color:var(--red)}
+.btn-sm{padding:6px 12px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* lists & rows */
+.row{display:flex;align-items:center;gap:14px;padding:13px 4px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row .grow{flex:1;min-width:0}
+.row-title{font-weight:700;font-size:14px}
+.avatar{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;background:var(--brand-soft)}
+/* funnel */
+.funnel{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.funnel .fl{display:flex;align-items:center;gap:10px;font-size:12.5px}
+.funnel .bar{height:26px;border-radius:6px;background:linear-gradient(90deg,var(--brand2),var(--brand));color:#fff;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;font-weight:700;font-size:12px;min-width:34px;transition:width .4s}
+.funnel .flab{width:110px;color:var(--sub);font-weight:600;flex-shrink:0}
+/* timeline */
+.tl{position:relative;padding-left:26px;margin-top:8px}
+.tl::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl .ti{position:relative;padding-bottom:16px}
+.tl .ti::before{content:"";position:absolute;left:-24px;top:4px;width:12px;height:12px;border-radius:50%;background:#cbd5e1;border:2.5px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.tl .ti.done::before{background:var(--brand)}
+.tl .ti.cur::before{background:var(--amber);box-shadow:0 0 0 4px var(--amber-soft)}
+.tl .ti .t{font-weight:700;font-size:13px}
+.tl .ti .d{font-size:12px;color:var(--sub)}
+/* messages */
+.msgs{display:flex;flex-direction:column;gap:10px;max-height:260px;overflow-y:auto;padding:6px 2px;margin-bottom:8px}
+.msg{max-width:82%;padding:9px 13px;border-radius:12px;font-size:13px}
+.msg .who{font-size:11px;font-weight:700;opacity:.65;margin-bottom:2px;display:flex;gap:8px}
+.msg.me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+.msg.them{align-self:flex-start;background:var(--gray-soft);border-bottom-left-radius:4px}
+.msg .trans{font-size:11.5px;opacity:.72;border-top:1px dashed rgba(128,128,128,.4);margin-top:5px;padding-top:4px;font-style:italic}
+/* product cards */
+.pcard{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;transition:box-shadow .2s,transform .2s}
+.pcard:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.pcard .ph{height:96px;display:flex;align-items:center;justify-content:center;font-size:40px;background:linear-gradient(135deg,#e6f5f3,#d3ebe8)}
+.pcard .pb{padding:12px 14px}
+.pcard .pname{font-weight:700;font-size:13.5px}
+.pcard .pprice{color:var(--brand);font-weight:800;margin-top:3px}
+.pcard .ptags{margin-top:6px;display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:10.5px;background:var(--gray-soft);color:var(--sub);border-radius:5px;padding:2px 7px;font-weight:600}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(10,20,30,.5);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:640px;padding:24px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal h3{font-size:17px;margin-bottom:4px}
+.modal .mhead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.x{font-size:20px;color:var(--sub);padding:2px 8px;border-radius:8px}
+.x:hover{background:var(--gray-soft)}
+.mfoot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:13px;margin:10px 0}
+.kv .k{color:var(--sub);font-weight:600}
+.quotebox{border:1.5px solid var(--brand);border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(180deg,#f4fbfa,#fff)}
+.empty{text-align:center;padding:44px 20px;color:var(--sub)}
+.empty .ico{font-size:40px;margin-bottom:10px}
+.divider{height:1px;background:var(--line);margin:14px 0}
+.progress{height:7px;background:var(--gray-soft);border-radius:6px;overflow:hidden;margin-top:6px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--brand2),var(--brand));border-radius:6px}
+/* print */
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{position:absolute;left:0;top:0;width:100%;padding:30px;box-shadow:none}
+  #printArea .np{display:none!important}
+}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#1a2332;color:#fff;padding:11px 22px;border-radius:12px;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:200;animation:pop .25s}
+@keyframes pop{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+.flag{font-size:13px}
+</style>
+</head>
+<body data-page-node-id="ZGUVSO2G1zDrIKhh64cNnH">
+<header data-page-node-id="ifuZ5dWJejNDJzg74YigsS">
+  <div data-page-node-id="WVzfrlhGBy9sWhsjXiZ0BH" class="hd">
+    <div data-page-node-id="WHeuLjosk24Xn1a0T9wfld" class="logo"><div data-page-node-id="15tnaCL5NgN6WqugZRrk93" class="mark"><!--pnid:ya1pQDJXK5pTM187oQOyZT-->🌉</div><div data-page-node-id="ztI6zZgH4ixsE7hDwb889H"><!--pnid:JdOAOTatQbBZ9ublhXHIz9-->FactoryBridge<small data-page-node-id="AaXzU93sHEr9Z2Zx36RZ4w" data-i18n="tagline"><!--pnid:ZNXpXVahyAsfPty9ho8JrP-->工厂跨国接单系统</small></div></div>
+    <div data-page-node-id="g0IKiVJked4iuu5IHRh1q8" class="role-switch">
+      <button data-page-node-id="DBstimW9ZmJ4mi34eOy1Gj" data-action="role" data-v="factory" id="btnFactory"><!--pnid:uUkDgwPpXgb44NUm4ZJicC-->🏭 <span data-page-node-id="6q1RpoIsBeTXD5eeiFe3V4" data-i18n="roleF"><!--pnid:GKQKGK0yU2qns9qgbuDF5F-->工厂端</span></button>
+      <button data-page-node-id="P5spPwtqdzlfUmEfkjAoFY" data-action="role" data-v="buyer" id="btnBuyer"><!--pnid:WycLqlsHqS4jGHm8i3lIU6-->🌍 <span data-page-node-id="hfk3oH5UcypKpWIkS0us2s" data-i18n="roleB"><!--pnid:LRSiwJ4ygQykaXVI3GgprI-->买家端</span></button>
+    </div>
+    <span data-page-node-id="tLQbsCGOqwB8M30ZFq25sw" class="role-badge" id="roleBadge"></span>
+    <div data-page-node-id="K68vaUeHQnfCyP9GE8edw5" class="spacer"></div>
+    <button data-page-node-id="X88MUA88gJyuLRXLUBDGGB" class="fx-btn" data-action="fx" id="fxBtn"></button>
+    <button data-page-node-id="kSwPBpzrcpcCP1RBYWTosp" class="lang-btn" data-action="lang" id="langBtn"><!--pnid:m0gTsnePjm4vEe67LZ5g29-->EN</button>
+    <button data-page-node-id="q5PyQbldnatxSnS5d0Mh4l" class="reset-btn" data-action="reset" title="Reset demo data"><!--pnid:5taPeH0cHnORKHr7zkuB24-->↺</button>
+  </div>
+</header>
+<main data-page-node-id="RANTnOdPCStfgMtNQcT2W6" id="app"></main>
+<div data-page-node-id="dGfMeuLqNEFw6nG6FBPv0Y" id="modal-root"></div>
+<div data-page-node-id="L4awdx8liLZKtVKpX69IkB" id="printArea"></div>
+
+<script data-page-node-id="gPgXS90sfa2WOkOhOfB16K" data-pnid-children="IfAKH0acObSi9Vx6eeF7uH">
+'use strict';
+/* ================= i18n ================= */
+const I18N = {
+  zh:{tagline:'工厂跨国接单系统',roleF:'工厂端',roleB:'买家端',dash:'经营看板',rfqs:'询盘 RFQ',orders:'订单管理',profile:'工厂档案',
+    discover:'发现工厂',myRfqs:'我的询盘',myOrders:'我的订单',
+    statRfq:'收到询盘',statQuoted:'已报价',statWin:'成交订单',statGmv:'成交金额',statOpen:'待处理询盘',statSent:'已发询盘',statQuotes:'收到报价',
+    funnel:'询盘转化漏斗',recentRfq:'最新询盘',recentOrd:'进行中订单',all:'全部',
+    cap:'月产能',moq:'最小起订量',lead:'生产周期',certs:'资质认证',cat:'主营品类',
+    viewRfq:'查看详情',sendQuote:'立即报价',acceptQuote:'接受此报价',decline:'婉拒',newRfq:'发起询盘',products:'产品目录',
+    qty:'数量',targetPrice:'目标单价',deadline:'期望交期',note:'需求说明',terms:'贸易条款',valid:'报价有效期',unitPrice:'单价',
+    progress:'订单进度',msg:'询盘沟通',sendMsg:'发送',msgPh:'输入消息…',msgPhBuyer:'输入消息…（对方将看到翻译）',
+    quoteSheet:'报价单',print:'打印报价单',quotedBy:'报价方',validUntil:'有效期至',
+    factoryView:'切换工厂',buyerView:'演示买家',noData:'暂无数据',noRfqF:'暂无询盘，快去平台曝光你的产能吧',noRfqB:'还没有询盘，去「发现工厂」发起第一单询盘吧',noOrd:'暂无订单',
+    sampling:'打样中',producing:'生产中',qc:'质检',shipped:'已发货',delivered:'已签收',
+    sNew:'待报价',sQuoted:'已报价',sAccepted:'已成交',sRejected:'已婉拒',
+    days:'天',pieces:'件',you:'我方',buyer:'买家',autoTrans:'英文原文',
+    quoteNow:'去报价',advance:'推进到下一阶段',orderFrom:'来自询盘',amount:'订单金额',eta:'预计交期',
+    toastQuote:'报价已发送给买家',toastRfq:'询盘已发送给工厂',toastAccept:'报价已接受，订单已创建',toastMsg:'消息已发送',toastAdvance:'订单状态已更新',toastReset:'演示数据已重置',
+    rfqFor:'询盘产品',budget:'目标价',expLead:'交期要求',demoNote:'演示提示',
+    seededNote:'这是演示模式：数据保存在浏览器本地。点击右上角 ↺ 可重置。',
+    f1:'义乌华辰饰配厂',f2:'宁波锐力五金工具',f3:'深圳蓝湾电子配件',
+    catAccessories:'饰品配件',catHardware:'五金工具',catElectronics:'3C 电子配件',
+    certsNote:'支持验厂与第三方质检',rating:'好评率',response:'平均响应'},
+  en:{tagline:'Cross-border Order Platform',roleF:'Factory',roleB:'Buyer',dash:'Dashboard',rfqs:'RFQ Inbox',orders:'Orders',profile:'Factory Profile',
+    discover:'Discover Factories',myRfqs:'My RFQs',myOrders:'My Orders',
+    statRfq:'Inquiries',statQuoted:'Quoted',statWin:'Orders Won',statGmv:'Order Value',statOpen:'Open Inquiries',statSent:'Sent RFQs',statQuotes:'Quotes Received',
+    funnel:'Inquiry Funnel',recentRfq:'Latest Inquiries',recentOrd:'Active Orders',all:'All',
+    cap:'Monthly Capacity',moq:'MOQ',lead:'Lead Time',certs:'Certifications',cat:'Categories',
+    viewRfq:'View',sendQuote:'Send Quote',acceptQuote:'Accept Quote',decline:'Decline',newRfq:'New RFQ',products:'Products',
+    qty:'Quantity',targetPrice:'Target Unit Price',deadline:'Expected Lead Time',note:'Requirements',terms:'Trade Terms',valid:'Quote Validity',unitPrice:'Unit Price',
+    progress:'Order Progress',msg:'Conversation',sendMsg:'Send',msgPh:'Type a message…',msgPhBuyer:'Type a message… (auto-translated)',
+    quoteSheet:'Quotation',print:'Print Quotation',quotedBy:'Quoted by',validUntil:'Valid until',
+    factoryView:'Factory',buyerView:'Demo Buyer',noData:'No data yet',noRfqF:'No inquiries yet. Showcase your capacity!',noRfqB:'No RFQs yet. Try "Discover Factories" to send one.',noOrd:'No orders yet',
+    sampling:'Sampling',producing:'Producing',qc:'Quality Check',shipped:'Shipped',delivered:'Delivered',
+    sNew:'Awaiting Quote',sQuoted:'Quoted',sAccepted:'Deal',sRejected:'Declined',
+    days:' days',pieces:' pcs',you:'You',buyer:'Buyer',autoTrans:'original (EN)',
+    quoteNow:'Quote Now',advance:'Advance to Next Stage',orderFrom:'From RFQ',amount:'Order Amount',eta:'ETA',
+    toastQuote:'Quote sent to buyer',toastRfq:'RFQ sent to factory',toastAccept:'Quote accepted. Order created.',toastMsg:'Message sent',toastAdvance:'Order status updated',toastReset:'Demo data reset',
+    rfqFor:'Product',budget:'Target price',expLead:'Lead time',demoNote:'Demo tip',
+    seededNote:'Demo mode: data is stored in your browser. Click ↺ (top-right) to reset.',
+    f1:'Yiwu Huachen Accessories',f2:'Ningbo Ruil Hardware Tools',f3:'Shenzhen Bluebay Electronics',
+    catAccessories:'Fashion Accessories',catHardware:'Hardware & Tools',catElectronics:'3C Electronics',
+    certsNote:'Audit & third-party inspection supported',rating:'Rating',response:'Avg. Response'}
+};
+const ORDER_FLOW = ['sampling','producing','qc','shipped','delivered'];
+
+/* ================= seed data ================= */
+function seed(){
+  const now = Date.now(), D = 864e5;
+  return {
+    v:3, lang:'zh', role:'factory', curFactory:'f3', fx:7.25, cur:'USD',
+    demoBuyer:{id:'b1', name:'Mike Johnson', country:'US', company:'Brightway Trading LLC'},
+    seq: 1003,
+    factories:[
+      {id:'f1', icon:'💍', cat:'catAccessories', city:'Yiwu', cityZh:'义乌', rating:98, resp:'2h',
+       cap:'500,000 pcs', moq:500, lead:15, certs:['BSCI','SGS','REACH'],
+       descZh:'专注时尚饰品配件 12 年，服务欧洲多家连锁零售商，支持小单快反。',
+       descEn:'12 years in fashion accessories, serving EU retail chains. Fast small-batch response.',
+       products:[
+        {id:'p11', icon:'🌸', name:'Alloy Flower Earrings', nameZh:'合金花朵耳环', price:0.85, moq:500},
+        {id:'p12', icon:'📎', name:'Acrylic Hair Clips', nameZh:'亚克力发夹', price:0.32, moq:1000},
+        {id:'p13', icon:'📿', name:'Beaded Bracelets', nameZh:'串珠手链', price:1.20, moq:500}]},
+      {id:'f2', icon:'🔧', cat:'catHardware', city:'Ningbo', cityZh:'宁波', rating:96, resp:'4h',
+       cap:'200,000 pcs', moq:1000, lead:25, certs:['CE','ISO9001','TUV'],
+       descZh:'手工具与五金制品出口 15 年，德国市场占比 40%，全流程品控。',
+       descEn:'Hardware & tools exporter for 15 years; 40% EU market share. Full-process QC.',
+       products:[
+        {id:'p21', icon:'🛠️', name:'Cr-V Ratchet Wrench', nameZh:'铬钒钢棘轮扳手', price:3.60, moq:1000},
+        {id:'p22', icon:'🪛', name:'Screwdriver Set (12in1)', nameZh:'多功能螺丝刀套装', price:5.80, moq:800},
+        {id:'p23', icon:'📏', name:'Laser Level', nameZh:'激光水平尺', price:12.50, moq:500}]},
+      {id:'f3', icon:'🔌', cat:'catElectronics', city:'Shenzhen', cityZh:'深圳', rating:99, resp:'1h',
+       cap:'800,000 pcs', moq:300, lead:12, certs:['CE','FCC','RoHS','UL'],
+       descZh:'3C 配件智造工厂，月产能 80 万件，支持 OEM/ODM，北美订单占比 55%。',
+       descEn:'Smart 3C accessories manufacturer, 800k pcs/month, OEM/ODM, 55% NA orders.',
+       products:[
+        {id:'p31', icon:'⚡', name:'GaN Fast Charger 65W', nameZh:'氮化镓快充充电器 65W', price:8.90, moq:300},
+        {id:'p32', icon:'🧲', name:'Magnetic Wireless Charger', nameZh:'磁吸无线充电器', price:6.20, moq:500},
+        {id:'p33', icon:'🔗', name:'Braided USB-C Cable 2m', nameZh:'编织 USB-C 数据线 2m', price:1.45, moq:1000}]}
+    ],
+    rfqs:[
+      {id:'R-1001', buyer:'Mike Johnson', buyerCo:'Brightway Trading LLC', flag:'🇺🇸', factoryId:'f3',
+       productRef:'GaN Fast Charger 65W', qty:5000, target:8.00, leadDays:30,
+       noteZh:'需要 FDA 认证版本，包装带 UPC 码，目标秋季促销季前交货。',
+       noteEn:'Need FDA-compliant version, UPC-coded retail packaging, delivery before fall promo season.',
+       status:'quoted',
+       quotes:[{factoryId:'f3', unit:7.65, moq:3000, leadDays:20, terms:'FOB Shenzhen', validDays:14, ts:now-2*D}],
+       msgs:[
+        {from:'buyer', ts:now-5*D, text:'Hi, interested in your 65W GaN charger. Can you quote for 5000 pcs?', textZh:'你好，对你们的 65W 氮化镓充电器感兴趣，5000 件能报个价吗？'},
+        {from:'f3', ts:now-4*D, text:'Sure. FDA version available, MOQ 3000, lead 20 days.', textZh:'可以。有 FDA 版本，起订 3000，20 天交货。'},
+        {from:'buyer', ts:now-3*D, text:'Great. Target price around $8.00. Please send formal quote.', textZh:'很好，目标价 $8.00 左右，请发正式报价单。'},
+        {from:'f3', ts:now-2*D, text:'Quotation sent: $7.65/pc FOB Shenzhen, valid 14 days.', textZh:'已报价：$7.65/件 FOB 深圳，有效期 14 天。'}]},
+      {id:'R-1002', buyer:'Mike Johnson', buyerCo:'Brightway Trading LLC', flag:'🇺🇸', factoryId:'f1',
+       productRef:'Beaded Bracelets', qty:12000, target:0.95, leadDays:25,
+       noteZh:'6 色混装，需提供材质安全报告（欧盟市场）。',
+       noteEn:'Mixed 6 colors per carton, material safety report required (EU market).',
+       status:'new', quotes:[], msgs:[
+        {from:'buyer', ts:now-1*D, text:'Looking for 12k beaded bracelets, target $0.95. Safety report needed.', textZh:'寻找 12000 条串珠手链供应商，目标价 $0.95，需材质安全报告。'}]},
+      {id:'R-1000', buyer:'Mike Johnson', buyerCo:'Brightway Trading LLC', flag:'🇺🇸', factoryId:'f3',
+       productRef:'Magnetic Wireless Charger', qty:3000, target:6.00, leadDays:30,
+       noteZh:'MagSafe 兼容，黑色磨砂外壳。',
+       noteEn:'MagSafe compatible, matte black housing.',
+       status:'accepted',
+       quotes:[{factoryId:'f3', unit:6.05, moq:3000, leadDays:25, terms:'FOB Shenzhen', validDays:14, ts:now-20*D}],
+       msgs:[{from:'buyer', ts:now-22*D, text:'Quote for 3000 magnetic chargers please.', textZh:'请报 3000 件磁吸无线充的价格。'}]}
+    ],
+    orders:[
+      {id:'O-2001', rfqId:'R-1000', factoryId:'f3', buyer:'Mike Johnson', flag:'🇺🇸',
+       productRef:'Magnetic Wireless Charger', qty:3000, unit:6.05, terms:'FOB Shenzhen',
+       status:'producing', eta: now+18*D,
+       timeline:[
+        {st:'sampling', ts:now-18*D, noteZh:'样品确认，双方签样封存', noteEn:'Sample approved and sealed by both sides'},
+        {st:'producing', ts:now-8*D, noteZh:'产线排产 3000 件，预计 18 天后出货', noteEn:'3000 pcs scheduled, ETA 18 days'}]}
+    ]
+  };
+}
+/* ================= store ================= */
+const KEY='factorybridge_v1';
+let S;
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+function load(){ try{ const d=JSON.parse(localStorage.getItem(KEY)); if(d&&d.v===3) return d; }catch(e){} return null; }
+S = load() || seed(); save();
+const L = () => I18N[S.lang];
+const t = k => (L()[k] !== undefined ? L()[k] : k);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = usd => S.cur==='USD' ? '$'+Number(usd).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : '¥'+(usd*S.fx).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtDate = ts => { const d=new Date(ts); const p=n=>String(n).padStart(2,'0'); return (d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); };
+const fmtD = ts => { const d=new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const fac = id => S.factories.find(f=>f.id===id);
+const rfq = id => S.rfqs.find(r=>r.id===id);
+const order = id => S.orders.find(o=>o.id===id);
+const catName = f => t(f.cat);
+const facName = f => S.lang==='zh' ? t(f.id==='f1'?'f1':f.id==='f2'?'f2':'f3') : f.city+' · '+{f1:'Huachen Accessories',f2:'Ruil Hardware',f3:'Bluebay Electronics'}[f.id];
+function toast(m){ const d=document.createElement('div'); d.className='toast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
+
+/* ================= header ui sync ================= */
+function syncHeader(){
+  document.getElementById('btnFactory').classList.toggle('on', S.role==='factory');
+  document.getElementById('btnBuyer').classList.toggle('on', S.role==='buyer');
+  document.getElementById('roleBadge').textContent = S.role==='factory' ? (S.lang==='zh'?'当前工厂：':'Viewing: ')+facName(fac(S.curFactory)) : (S.lang==='zh'?'演示买家：Mike Johnson (US)':'Demo Buyer: Mike Johnson (US)');
+  document.getElementById('fxBtn').textContent = S.cur==='USD' ? 'USD $ ⇄ ¥' : '¥ CNY ⇄ $';
+  document.getElementById('langBtn').textContent = S.lang==='zh' ? 'EN' : '中文';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t(el.getAttribute('data-i18n')); });
+}
+
+/* ================= render: factory ================= */
+function facStats(fid){
+  const list = S.rfqs.filter(r=>r.factoryId===fid);
+  const quoted = list.filter(r=>r.status!=='new');
+  const won = S.orders.filter(o=>o.factoryId===fid);
+  const gmv = won.reduce((s,o)=>s+o.qty*o.unit,0);
+  return {total:list.length, quoted:quoted.length, won:won.length, gmv, open:list.filter(r=>r.status==='new').length};
+}
+function renderFactory(){
+  const f = fac(S.curFactory), st = facStats(f.id);
+  const tabs = [['dash',t('dash')],['rfq',t('rfqs')+(st.open?' ('+st.open+')':'')],['orders',t('orders')+(st.won?' ('+st.won+')':'')],['profile',t('profile')]];
+  let body='';
+  if(S.tab==='rfq') body = renderFacRfqs(f);
+  else if(S.tab==='orders') body = renderFacOrders(f);
+  else if(S.tab==='profile') body = renderFacProfile(f);
+  else body = renderFacDash(f, st);
+  return `
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+    <div class="tabs" style="margin:0">${tabs.map(([k,l])=>`<button data-action="tab" data-v="${k}" class="${S.tab===k?'on':''}">${esc(l)}</button>`).join('')}</div>
+    <div class="spacer" style="flex:1"></div>
+    <select data-change="facsel" style="width:auto;min-width:210px">${S.factories.map(x=>`<option value="${x.id}" ${x.id===f.id?'selected':''}>${f.id===x.id?'🏭 ':''}${esc(t(x.id))} · ${esc(x.city)}</option>`).join('')}</select>
+  </div>
+  <div class="card small muted" style="padding:10px 16px">💡 ${esc(t('seededNote'))}</div>
+  ${body}`;
+}
+function renderFacDash(f, st){
+  const myRfqs = S.rfqs.filter(r=>r.factoryId===f.id);
+  const conv = st.total? Math.round(st.won/st.total*100):0;
+  const myOrders = S.orders.filter(o=>o.factoryId===f.id).slice(0,4);
+  const flow = [ ['sNew', st.total, st.total], ['sQuoted', st.quoted, st.total], ['sAccepted', st.won, st.total] ];
+  return `
+  <div class="grid g4">
+    <div class="stat"><div class="lbl">${esc(t('statRfq'))}</div><div class="num">${st.total}</div><div class="trend">${esc(t('statOpen'))}: ${st.open}</div></div>
+    <div class="stat"><div class="lbl">${esc(t('statQuoted'))}</div><div class="num">${st.quoted}</div></div>
+    <div class="stat"><div class="lbl">${esc(t('statWin'))}</div><div class="num">${st.won}</div><div class="trend">${esc(t('all'))}: ${conv}%</div></div>
+    <div class="stat"><div class="lbl">${esc(t('statGmv'))}</div><div class="num">${money(st.gmv)}</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>📈 ${esc(t('funnel'))}</h3>
+      <div class="funnel">
+        ${flow.map(([lbl,v,tot])=>`<div class="fl"><div class="flab">${esc(t(lbl))}</div><div class="bar" style="width:${tot?Math.max(8,v/tot*100):0}%">${v}</div></div>`).join('')}
+      </div>
+      <div class="divider"></div>
+      <div class="small muted">🌐 ${esc(t('response'))}: ${esc(f.resp)} · ⭐ ${esc(t('rating'))}: ${f.rating}%</div>
+    </div>
+    <div class="card"><h3>🔥 ${esc(t('recentRfq'))}</h3>
+      ${myRfqs.length? myRfqs.slice(0,3).map(r=>`
+        <div class="row"><div class="avatar">${r.flag||'🌍'}</div>
+          <div class="grow"><div class="row-title">${esc(r.productRef)}</div>
+          <div class="small muted">${esc(r.buyer)} · ${esc(r.qty.toLocaleString())}${esc(t('pieces'))} · ${esc(t('budget'))} ${money(r.target)}</div></div>
+          ${statusBadge(r.status)}<button class="btn btn-o btn-sm" data-action="view-rfq" data-id="${r.id}">${esc(t('viewRfq'))}</button>
+        </div>`).join('') : `<div class="empty"><div class="ico">📭</div>${esc(t('noRfqF'))}</div>`}
+    </div>
+  </div>
+  <div class="card"><h3>🚚 ${esc(t('recentOrd'))}</h3>
+    ${myOrders.length? myOrders.map(o=>orderRow(o)).join('') : `<div class="empty"><div class="ico">📦</div>${esc(t('noOrd'))}</div>`}
+  </div>`;
+}
+function statusBadge(s){ const map={new:'b-new',quoted:'b-quoted',accepted:'b-accepted',rejected:'b-rejected'}; const lbl={new:t('sNew'),quoted:t('sQuoted'),accepted:t('sAccepted'),rejected:t('sRejected')}; return `<span class="badge ${map[s]||'b-gray'}">${esc(lbl[s]||s)}</span>`; }
+function orderStatusBadge(s){ const map={sampling:'b-sampling',producing:'b-producing',qc:'b-qc',shipped:'b-shipped',delivered:'b-delivered'}; return `<span class="badge ${map[s]}">${esc(t(s))}</span>`; }
+function orderRow(o){
+  const done = ORDER_FLOW.indexOf(o.status)+1;
+  return `<div class="row"><div class="avatar">${o.flag||'🌍'}</div>
+    <div class="grow"><div class="row-title">${esc(o.productRef)} <span class="small muted">#${esc(o.id)}</span></div>
+    <div class="small muted">${esc(o.buyer)} · ${o.qty.toLocaleString()} × ${money(o.unit)} = <b>${money(o.qty*o.unit)}</b> · ${esc(o.terms)}</div>
+    <div class="progress"><i style="width:${done/ORDER_FLOW.length*100}%"></i></div></div>
+    ${orderStatusBadge(o.status)}
+    <button class="btn btn-o btn-sm" data-action="view-order" data-id="${o.id}">${esc(t('viewRfq'))}</button>
+  </div>`;
+}
+function renderFacRfqs(f){
+  const list = S.rfqs.filter(r=>r.factoryId===f.id).sort((a,b)=>b.id<a.id?-1:1);
+  return `<div class="card"><h3>📥 ${esc(t('rfqs'))} (${list.length})</h3>
+    ${list.length? list.map(r=>`
+      <div class="row"><div class="avatar">${r.flag||'🌍'}</div>
+        <div class="grow"><div class="row-title">${esc(r.productRef)} <span class="small muted">#${esc(r.id)}</span></div>
+        <div class="small muted">${esc(r.buyerCo||r.buyer)} (${esc(r.buyer)}) · ${esc(t('qty'))} ${r.qty.toLocaleString()}${esc(t('pieces'))} · ${esc(t('budget'))} ${money(r.target)} · ${esc(t('expLead'))} ${r.leadDays}${esc(t('days'))}</div></div>
+        ${statusBadge(r.status)}
+        ${r.status==='new'?`<button class="btn btn-p btn-sm" data-action="open-quote" data-id="${r.id}">${esc(t('quoteNow'))}</button>`:''}
+        <button class="btn btn-o btn-sm" data-action="view-rfq" data-id="${r.id}">${esc(t('viewRfq'))}</button>
+      </div>`).join('') : `<div class="empty"><div class="ico">📭</div>${esc(t('noRfqF'))}</div>`}
+  </div>`;
+}
+function renderFacOrders(f){
+  const list = S.orders.filter(o=>o.factoryId===f.id);
+  return `<div class="card"><h3>📦 ${esc(t('orders'))} (${list.length})</h3>
+    ${list.length? list.map(o=>orderRow(o)).join('') : `<div class="empty"><div class="ico">📦</div>${esc(t('noOrd'))}</div>`}
+  </div>`;
+}
+function renderFacProfile(f){
+  return `
+  <div class="card"><h3>🏭 ${esc(facName(f))} <span class="flag">${esc(f.cityZh)}</span></h3>
+    <div class="small muted" style="margin-bottom:8px">${esc(S.lang==='zh'?f.descZh:f.descEn)}</div>
+    <div class="grid g4">
+      <div class="stat"><div class="lbl">${esc(t('cap'))}</div><div class="num" style="font-size:17px">${esc(f.cap)}</div></div>
+      <div class="stat"><div class="lbl">${esc(t('moq'))}</div><div class="num" style="font-size:17px">${f.moq.toLocaleString()}${esc(t('pieces'))}</div></div>
+      <div class="stat"><div class="lbl">${esc(t('lead'))}</div><div class="num" style="font-size:17px">${f.lead}${esc(t('days'))}</div></div>
+      <div class="stat"><div class="lbl">${esc(t('cat'))}</div><div class="num" style="font-size:17px">${esc(catName(f))}</div></div>
+    </div>
+    <div class="divider"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${f.certs.map(c=>`<span class="tag" style="font-size:12px;background:var(--brand-soft);color:var(--brand)">✅ ${esc(c)}</span>`).join('')}<span class="tag" style="font-size:12px">${esc(t('certsNote'))}</span></div>
+  </div>
+  <div class="card"><h3>🏷️ ${esc(t('products'))} (${f.products.length})</h3>
+    <div class="grid g3">${f.products.map(p=>`
+      <div class="pcard"><div class="ph">${p.icon}</div><div class="pb">
+        <div class="pname">${esc(S.lang==='zh'?p.nameZh:p.name)}</div>
+        <div class="pprice">${money(p.price)} <span class="small muted">/ ${esc(t('pieces')).replace(' ','')} · MOQ ${p.moq.toLocaleString()}</span></div>
+        <div class="ptags"><span class="tag">${esc(catName(f))}</span><span class="tag">${esc(f.city)}</span></div>
+      </div></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* ================= render: buyer ================= */
+function renderBuyer(){
+  const tabs=[['discover',t('discover')],['rfq',t('myRfqs')],['orders',t('myOrders')]];
+  let body='';
+  if(S.tab==='rfq') body=renderBuyerRfqs();
+  else if(S.tab==='orders') body=renderBuyerOrders();
+  else body=renderDiscover();
+  return `
+  <div class="tabs">${tabs.map(([k,l])=>`<button data-action="tab" data-v="${k}" class="${S.tab===k?'on':''}">${esc(l)}</button>`).join('')}</div>
+  <div class="card small muted" style="padding:10px 16px">💡 ${esc(t('seededNote'))}</div>
+  ${body}`;
+}
+function renderDiscover(){
+  return S.factories.map(f=>`
+  <div class="card">
+    <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+      <div class="avatar" style="width:56px;height:56px;font-size:28px">${f.icon}</div>
+      <div style="flex:1;min-width:220px">
+        <div class="row-title" style="font-size:16px">${esc(facName(f))} <span class="flag">${esc(f.cityZh)}</span></div>
+        <div class="small muted" style="margin:4px 0 8px">${esc(S.lang==='zh'?f.descZh:f.descEn)}</div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap" class="small muted">
+          <span>📦 ${esc(t('cap'))}: <b>${esc(f.cap)}</b></span>
+          <span>🔢 MOQ: <b>${f.moq.toLocaleString()}</b></span>
+          <span>⏱ ${esc(t('lead'))}: <b>${f.lead}${esc(t('days'))}</b></span>
+          <span>⭐ ${f.rating}% · 💬 ${esc(f.resp)}</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${f.certs.map(c=>`<span class="tag" style="background:var(--brand-soft);color:var(--brand)">✅ ${esc(c)}</span>`).join('')}</div>
+      </div>
+      <button class="btn btn-p" data-action="open-rfq" data-id="${f.id}">✉️ ${esc(t('newRfq'))}</button>
+    </div>
+    <div class="divider"></div>
+    <div class="grid g3">${f.products.map(p=>`
+      <div class="pcard"><div class="ph">${p.icon}</div><div class="pb">
+        <div class="pname">${esc(S.lang==='zh'?p.nameZh:p.name)}</div>
+        <div class="pprice">${money(p.price)} <span class="small muted">· MOQ ${p.moq.toLocaleString()}</span></div>
+      </div></div>`).join('')}
+    </div>
+  </div>`).join('');
+}
+function renderBuyerRfqs(){
+  const list = S.rfqs.filter(r=>r.buyer==='Mike Johnson').sort((a,b)=>b.id<a.id?-1:1);
+  return `<div class="card"><h3>✉️ ${esc(t('myRfqs'))} (${list.length}) <button class="btn btn-p btn-sm" style="margin-left:auto" data-action="open-rfq">+ ${esc(t('newRfq'))}</button></h3>
+    ${list.length? list.map(r=>{
+      const f=fac(r.factoryId);
+      return `<div class="row"><div class="avatar">${f.icon}</div>
+      <div class="grow"><div class="row-title">${esc(r.productRef)} <span class="small muted">#${esc(r.id)}</span></div>
+      <div class="small muted">→ ${esc(facName(f))} · ${r.qty.toLocaleString()}${esc(t('pieces'))} · ${esc(t('budget'))} ${money(r.target)}</div></div>
+      ${statusBadge(r.status)}
+      ${r.quotes.length?`<span class="badge b-new">${r.quotes.length} ${esc(t('statQuotes')).split(' ')[0]||''}</span>`:''}
+      ${r.status==='quoted'?`<button class="btn btn-p btn-sm" data-action="view-rfq" data-id="${r.id}">${esc(t('acceptQuote'))}</button>`:`<button class="btn btn-o btn-sm" data-action="view-rfq" data-id="${r.id}">${esc(t('viewRfq'))}</button>`}
+      </div>`}).join('') : `<div class="empty"><div class="ico">📭</div>${esc(t('noRfqB'))}</div>`}
+  </div>`;
+}
+function renderBuyerOrders(){
+  const list = S.orders.filter(o=>o.buyer==='Mike Johnson');
+  return `<div class="card"><h3>📦 ${esc(t('myOrders'))} (${list.length})</h3>
+    ${list.length? list.map(o=>orderRow(o)).join('') : `<div class="empty"><div class="ico">📦</div>${esc(t('noOrd'))}</div>`}
+  </div>`;
+}
+
+/* ================= modal ================= */
+function closeModal(){ document.getElementById('modal-root').innerHTML=''; }
+function showModal(html){ document.getElementById('modal-root').innerHTML = `<div class="overlay" data-action="overlay"><div class="modal"><div class="mhead"><h3>${html.h||''}</h3><button class="x" data-action="close">✕</button></div>${html.b||''}</div></div>`; }
+
+function viewRfq(id){
+  const r=rfq(id), f=fac(r.factoryId);
+  const isBuyer = S.role==='buyer';
+  const quotesHtml = r.quotes.length? r.quotes.map(q=>`
+    <div class="quotebox">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div><b>${esc(t('quotedBy'))}: ${esc(facName(fac(q.factoryId)))}</b> <span class="small muted">${fmtDate(q.ts)}</span></div>
+        <div style="font-size:20px;font-weight:800;color:var(--brand)">${money(q.unit)}</div>
+      </div>
+      <div class="kv" style="margin:8px 0 0">
+        <span class="k">${esc(t('moq'))}</span><span>${q.moq.toLocaleString()}${esc(t('pieces'))}</span>
+        <span class="k">${esc(t('lead'))}</span><span>${q.leadDays}${esc(t('days'))}</span>
+        <span class="k">${esc(t('terms'))}</span><span>${esc(q.terms)}</span>
+        <span class="k">${esc(t('validUntil'))}</span><span>${fmtD(q.ts+q.validDays*864e5)} (${q.validDays}${esc(t('days'))})</span>
+        <span class="k">${esc(t('amount'))}</span><span><b>${money(q.unit*r.qty)}</b> (${r.qty.toLocaleString()}${esc(t('pieces'))})</span>
+      </div>
+      ${isBuyer && r.status==='quoted' ? `<div class="mfoot np" style="margin-top:6px"><button class="btn btn-p" data-action="accept" data-id="${r.id}" data-fid="${q.factoryId}">✓ ${esc(t('acceptQuote'))}</button></div>`:''}
+    </div>`).join('') : `<div class="empty" style="padding:18px"><div class="ico">✍️</div>${esc(t('sNew'))}</div>`;
+  const msgsHtml = `<div class="msgs" id="msgList">${r.msgs.map(m=>{
+    const mine = (S.role==='factory'&&m.from===r.factoryId)||(S.role==='buyer'&&m.from==='buyer');
+    return `<div class="msg ${mine?'me':'them'}"><div class="who">${esc(mine?t('you'):(m.from==='buyer'?r.buyer:facName(f)))} · ${fmtDate(m.ts)}</div>${esc(S.lang==='zh'? (m.textZh||m.text):m.text)}
+      ${m.textZh&&m.text? `<div class="trans">🌐 ${esc(S.lang==='zh'? m.text : m.textZh)}</div>`:''}</div>`;}).join('')}</div>`;
+  showModal({
+    h:`✉️ ${esc(r.productRef)} <span class="small muted">#${esc(r.id)}</span> ${statusBadge(r.status)}`,
+    b:`
+    <div class="kv">
+      <span class="k">${esc(t('buyer'))}</span><span><span class="flag">${r.flag||''}</span> <b>${esc(r.buyer)}</b> · ${esc(r.buyerCo||'')}</span>
+      <span class="k">${esc(t('rfqFor'))}</span><span>${esc(r.productRef)} → ${esc(facName(f))}</span>
+      <span class="k">${esc(t('qty'))}</span><span>${r.qty.toLocaleString()}${esc(t('pieces'))}</span>
+      <span class="k">${esc(t('targetPrice'))}</span><span>${money(r.target)}</span>
+      <span class="k">${esc(t('expLead'))}</span><span>${r.leadDays}${esc(t('days'))}</span>
+    </div>
+    <div style="background:var(--gray-soft);border-radius:10px;padding:10px 14px;font-size:13px">
+      📝 ${esc(S.lang==='zh'? r.noteZh : r.noteEn)}
+      <div class="trans small" style="color:var(--sub);font-style:italic;margin-top:4px">🌐 ${esc(S.lang==='zh'? r.noteEn : r.noteZh)}</div>
+    </div>
+    <div class="divider"></div>
+    <h3 style="font-size:14px;margin-bottom:4px">💰 ${esc(t('quoteSheet'))} (${r.quotes.length})</h3>
+    ${quotesHtml}
+    ${S.role==='factory'&&r.status==='new'? `<div class="mfoot np"><button class="btn btn-p" data-action="open-quote" data-id="${r.id}">✍️ ${esc(t('sendQuote'))}</button></div>`:''}
+    <div class="divider"></div>
+    <h3 style="font-size:14px">💬 ${esc(t('msg'))}</h3>
+    ${msgsHtml}
+    <form data-form="msg" data-id="${r.id}">
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <input name="text" placeholder="${esc(isBuyer?t('msgPhBuyer'):t('msgPh'))}" required>
+        <button type="submit" class="btn btn-p" style="flex-shrink:0">${esc(t('sendMsg'))} ➤</button>
+      </div>
+    </form>
+    <div class="mfoot np"><button class="btn btn-g btn-sm" data-action="print-quote" data-id="${r.id}">🖨 ${esc(t('print'))}</button></div>`
+  });
+  const ml=document.getElementById('msgList'); if(ml) ml.scrollTop=ml.scrollHeight;
+}
+function openQuoteModal(id){
+  const r=rfq(id);
+  showModal({
+    h:`✍️ ${esc(t('sendQuote'))} · ${esc(r.productRef)}`,
+    b:`<form data-form="quote" data-id="${r.id}">
+      <div class="grid g2">
+        <div><label>${esc(t('unitPrice'))} (USD) *</label><input name="unit" type="number" step="0.01" min="0.01" value="${(r.target*0.96).toFixed(2)}" required></div>
+        <div><label>${esc(t('moq'))} *</label><input name="moq" type="number" min="1" value="${fac(r.factoryId).moq}" required></div>
+        <div><label>${esc(t('lead'))} *</label><input name="lead" type="number" min="1" value="${fac(r.factoryId).lead}" required></div>
+        <div><label>${esc(t('terms'))}</label><select name="terms"><option>FOB ${fac(r.factoryId).city}</option><option>CIF</option><option>EXW ${fac(r.factoryId).city}</option><option>DAP</option></select></div>
+        <div><label>${esc(t('valid'))} *</label><input name="valid" type="number" min="1" value="14" required></div>
+      </div>
+      <div class="mfoot"><button type="button" class="btn btn-g" data-action="close">${esc(S.lang==='zh'?'取消':'Cancel')}</button>
+      <button type="submit" class="btn btn-p">📨 ${esc(t('sendQuote'))}</button></div>
+    </form>`
+  });
+}
+function openRfqModal(factoryId){
+  const f = factoryId? fac(factoryId):null;
+  showModal({
+    h:`✉️ ${esc(t('newRfq'))}${f? ' → '+esc(facName(f)):''}`,
+    b:`<form data-form="rfq">
+      <label>${esc(S.lang==='zh'?'选择工厂':'Choose factory')} *</label>
+      <select name="factoryId">${S.factories.map(x=>`<option value="${x.id}" ${f&&f.id===x.id?'selected':''}>${esc(t(x.id))} · ${esc(x.city)}</option>`).join('')}</select>
+      <div class="grid g2">
+        <div><label>${esc(t('rfqFor'))} *</label><input name="productRef" placeholder="${esc(S.lang==='zh'?'如：GaN 65W 充电器':'e.g. GaN 65W Charger')}" required></div>
+        <div><label>${esc(t('qty'))} *</label><input name="qty" type="number" min="1" value="3000" required></div>
+        <div><label>${esc(t('targetPrice'))} (USD) *</label><input name="target" type="number" step="0.01" min="0.01" value="8.00" required></div>
+        <div><label>${esc(t('expLead'))} *</label><input name="leadDays" type="number" min="1" value="30" required></div>
+      </div>
+      <label>${esc(t('note'))}</label>
+      <textarea name="note" rows="3" placeholder="${esc(S.lang==='zh'?'认证要求、包装、颜色等…':'Certifications, packaging, colors…')}"></textarea>
+      <div class="small muted" style="margin-top:6px">🌐 ${esc(S.lang==='zh'?'发送后系统将自动翻译为英文展示给工厂（演示）。':'Message will be auto-translated to Chinese for the factory (demo).')}</div>
+      <div class="mfoot"><button type="button" class="btn btn-g" data-action="close">${esc(S.lang==='zh'?'取消':'Cancel')}</button>
+      <button type="submit" class="btn btn-p">📨 ${esc(t('newRfq'))}</button></div>
+    </form>`
+  });
+}
+function viewOrder(id){
+  const o=order(id), f=fac(o.factoryId);
+  const idx=ORDER_FLOW.indexOf(o.status);
+  const canAdvance = S.role==='factory' && o.status!=='delivered';
+  const nextSt = canAdvance? ORDER_FLOW[idx+1] : null;
+  const tlHtml = ORDER_FLOW.map((st,i)=>{
+    const rec = o.timeline.find(x=>x.st===st);
+    let cls='';
+    if(rec) cls='done'; else if(i===idx) cls='cur';
+    return `<div class="ti ${cls}"><div class="t">${esc(t(st))} ${rec?`<span class="small muted">${fmtDate(rec.ts)}</span>`:''}</div>
+      ${rec? `<div class="d">${esc(S.lang==='zh'? rec.noteZh : rec.noteEn)}</div>`:''}</div>`;
+  }).join('');
+  showModal({
+    h:`📦 ${esc(o.productRef)} <span class="small muted">#${esc(o.id)}</span> ${orderStatusBadge(o.status)}`,
+    b:`
+    <div class="kv">
+      <span class="k">${esc(S.role==='factory'?t('buyer'):t('quotedBy'))}</span><span><span class="flag">${o.flag||''}</span> <b>${S.role==='factory'? esc(o.buyer) : esc(facName(f))}</b></span>
+      <span class="k">${esc(t('orderFrom'))}</span><span>#${esc(o.rfqId)}</span>
+      <span class="k">${esc(t('qty'))}</span><span>${o.qty.toLocaleString()}${esc(t('pieces'))} × ${money(o.unit)}</span>
+      <span class="k">${esc(t('amount'))}</span><span><b style="color:var(--brand);font-size:16px">${money(o.qty*o.unit)}</b> · ${esc(o.terms)}</span>
+      <span class="k">${esc(t('eta'))}</span><span>${fmtD(o.eta)}</span>
+    </div>
+    <div class="divider"></div>
+    <h3 style="font-size:14px">🧭 ${esc(t('progress'))}</h3>
+    <div class="tl">${tlHtml}</div>
+    ${canAdvance? `<div class="mfoot np"><button class="btn btn-p" data-action="advance" data-id="${o.id}">⏩ ${esc(t('advance'))} → ${esc(t(nextSt))}</button></div>`:''}
+    <div class="mfoot np"><button class="btn btn-g btn-sm" data-action="print-order" data-id="${o.id}">🖨 ${esc(t('print'))} / PO</button></div>`
+  });
+}
+function printQuote(id, isOrder){
+  const r=rfq(id); const q=r.quotes[r.quotes.length-1]; if(!q) {toast('No quote yet');return;}
+  const f=fac(q.factoryId);
+  document.getElementById('printArea').innerHTML = `
+  <div style="font-family:inherit;max-width:700px;margin:0 auto;color:#111">
+    <div style="display:flex;justify-content:space-between;border-bottom:3px solid #0f766e;padding-bottom:12px;margin-bottom:18px">
+      <div style="font-size:22px;font-weight:800">🌉 FactoryBridge · ${esc(t('quoteSheet'))}</div>
+      <div style="text-align:right;font-size:12px;color:#555">${esc(t('validUntil'))}: ${fmtD(q.ts+q.validDays*864e5)}<br>#${esc(r.id)}</div>
+    </div>
+    <table style="width:100%;font-size:13px;border-collapse:collapse">
+      <tr><td style="padding:6px 0;color:#666;width:130px">${esc(t('buyer'))}</td><td><b>${esc(r.buyer)}</b> · ${esc(r.buyerCo||'')}</td></tr>
+      <tr><td style="padding:6px 0;color:#666">${esc(t('quotedBy'))}</td><td><b>${esc(facName(f))}</b> (${esc(f.city)})</td></tr>
+      <tr><td style="padding:6px 0;color:#666">${esc(t('rfqFor'))}</td><td>${esc(r.productRef)}</td></tr>
+      <tr><td style="padding:6px 0;color:#666">${esc(t('qty'))}</td><td>${r.qty.toLocaleString()}${esc(t('pieces'))}</td></tr>
+    </table>
+    <table style="width:100%;font-size:13px;border-collapse:collapse;margin-top:14px;border:1px solid #ddd">
+      <tr style="background:#0f766e;color:#fff"><th style="padding:8px">${esc(t('unitPrice'))}</th><th>MOQ</th><th>${esc(t('lead'))}</th><th>${esc(t('terms'))}</th><th>${esc(t('amount'))}</th></tr>
+      <tr style="text-align:center"><td style="padding:10px;font-weight:800;font-size:16px;color:#0f766e">${money(q.unit)}</td><td>${q.moq.toLocaleString()}</td><td>${q.leadDays}${esc(t('days'))}</td><td>${esc(q.terms)}</td><td><b>${money(q.unit*r.qty)}</b></td></tr>
+    </table>
+    <div style="font-size:11px;color:#777;margin-top:16px">${esc(t('note'))}: ${esc(S.lang==='zh'?r.noteZh:r.noteEn)}<br><br>FactoryBridge Demo · Generated ${fmtD(Date.now())} · FX: 1 USD = ${S.fx} CNY</div>
+  </div>`;
+  window.print();
+}
+
+/* ================= actions ================= */
+function nextId(prefix){ S.seq = (S.seq||1000)+1; return prefix+'-'+S.seq; }
+document.body.addEventListener('click', e=>{
+  const el = e.target.closest('[data-action]');
+  if(!el) return;
+  const act = el.dataset.action, id = el.dataset.id;
+  if(act==='role'){ const prev=S.role; S.role=el.dataset.v; if(S.role!==prev) S.tab = S.role==='factory'?'dash':'discover'; save(); closeModal(); renderAll(); }
+  else if(act==='lang'){ S.lang = S.lang==='zh'?'en':'zh'; save(); renderAll(); }
+  else if(act==='fx'){ S.cur = S.cur==='USD'?'CNY':'USD'; save(); renderAll(); }
+  else if(act==='reset'){ localStorage.removeItem(KEY); S=seed(); save(); closeModal(); renderAll(); toast(t('toastReset')); }
+  else if(act==='tab'){ S.tab=el.dataset.v; save(); renderAll(); }
+  else if(act==='close'){ closeModal(); }
+  else if(act==='overlay'){ if(e.target.classList.contains('overlay')) closeModal(); }
+  else if(act==='view-rfq'){ viewRfq(id); }
+  else if(act==='open-quote'){ openQuoteModal(id); }
+  else if(act==='open-rfq'){ openRfqModal(id); }
+  else if(act==='view-order'){ viewOrder(id); }
+  else if(act==='accept'){
+    const r=rfq(id); const q=r.quotes.find(x=>x.factoryId===el.dataset.fid);
+    const o={ id:nextId('O'), rfqId:r.id, factoryId:q.factoryId, buyer:r.buyer, flag:r.flag,
+      productRef:r.productRef, qty:r.qty, unit:q.unit, terms:q.terms, status:'sampling',
+      eta: Date.now()+ (q.leadDays+7)*864e5,
+      timeline:[{st:'sampling', ts:Date.now(), noteZh:'询盘 #'+r.id+' 成交，进入打样阶段', noteEn:'Deal from RFQ #'+r.id+', sampling started'}] };
+    S.orders.unshift(o); r.status='accepted'; save(); closeModal(); S.tab='orders'; renderAll(); toast(t('toastAccept')); viewOrder(o.id);
+  }
+  else if(act==='advance'){
+    const o=order(id); const i=ORDER_FLOW.indexOf(o.status);
+    if(i>=0 && i<ORDER_FLOW.length-1){
+      const ns=ORDER_FLOW[i+1];
+      const notes={ qc:{zh:'QC 抽检合格率 100%，出具质检报告',en:'QC passed 100%, inspection report issued'},
+        shipped:{zh:'货已装柜发出，提单号已同步买家',en:'Cargo shipped, B/L number shared with buyer'},
+        delivered:{zh:'买家签收确认，交易闭环',en:'Signed & received by buyer. Deal closed.'} }[ns];
+      o.status=ns; o.timeline.push({st:ns, ts:Date.now(), noteZh:notes.zh, noteEn:notes.en});
+      save(); renderAll(); viewOrder(id); toast(t('toastAdvance'));
+    }
+  }
+  else if(act==='print-quote'){ printQuote(id); }
+  else if(act==='print-order'){ const o=order(id); toast(S.lang==='zh'?'PO 打印（演示）：同报价单格式':'PO print (demo): same as quotation layout'); printOrderDemo(o); }
+  function printOrderDemo(o){ const r=S.rfqs.find(x=>x.id===o.rfqId)||{qty:o.qty,productRef:o.productRef,buyer:o.buyer,buyerCo:'',noteZh:'',noteEn:'',id:o.rfqId}; printQuote(r.id); }
+});
+document.body.addEventListener('change', e=>{
+  const el=e.target.closest('[data-change]');
+  if(el && el.dataset.change==='facsel'){ S.curFactory=el.value; S.tab='dash'; save(); renderAll(); }
+});
+document.body.addEventListener('submit', e=>{
+  const f=e.target.closest('[data-form]'); if(!f) return; e.preventDefault();
+  const form=f.dataset.form, id=f.dataset.id;
+  if(form==='msg'){
+    const r=rfq(id); const txt=f.text.value.trim(); if(!txt) return;
+    const from = S.role==='buyer' ? 'buyer' : S.curFactory;
+    const item = {from, ts:Date.now(), text:txt, textZh:(S.role==='buyer')?('【自动翻译】'+txt):null};
+    if(S.role==='factory'){ item.textZh=null; item.text=txt; }
+    r.msgs.push(item); save(); viewRfq(id); toast(t('toastMsg'));
+  }
+  else if(form==='quote'){
+    const r=rfq(id);
+    r.quotes.push({factoryId:S.curFactory, unit:parseFloat(f.unit.value), moq:parseInt(f.moq.value,10), leadDays:parseInt(f.lead.value,10), terms:f.terms.value, validDays:parseInt(f.valid.value,10), ts:Date.now()});
+    if(r.status==='new') r.status='quoted';
+    save(); closeModal(); renderAll(); toast(t('toastQuote')); viewRfq(id);
+  }
+  else if(form==='rfq'){
+    const note=f.note.value.trim();
+    const r={ id:nextId('R'), buyer:'Mike Johnson', buyerCo:'Brightway Trading LLC', flag:'🇺🇸',
+      factoryId:f.factoryId.value, productRef:f.productRef.value.trim(), qty:parseInt(f.qty.value,10),
+      target:parseFloat(f.target.value), leadDays:parseInt(f.leadDays.value,10),
+      noteZh:note? ('【自动翻译】'+note):'', noteEn:note||'', status:'new', quotes:[], msgs:[{from:'buyer', ts:Date.now(), text:note||'(no message)', textZh:note?('【自动翻译】'+note):''}] };
+    S.rfqs.unshift(r); save(); closeModal(); S.tab='rfq'; renderAll(); toast(t('toastRfq'));
+  }
+});
+
+/* ================= boot ================= */
+function renderAll(){
+  syncHeader();
+  document.getElementById('app').innerHTML = S.role==='factory' ? renderFactory() : renderBuyer();
+}
+if(!S.tab) S.tab='dash';
+renderAll();
+</script>
+</body>
+</html>
