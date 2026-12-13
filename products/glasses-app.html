@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html data-page-node-id="kWONqK7u9ql8Ojp7tZiSTy" lang="zh-CN">
+<head data-page-node-id="S3AiazbYIIceKAAUN7FBmw">
+
+<meta data-page-node-id="9DSPrSOCc11eXQkqG5SZkl" charset="utf-8">
+<meta data-page-node-id="t3AVEnRxHeGBtEB3dplXuT" content="width=device-width, initial-scale=1" name="viewport">
+<title data-page-node-id="PjMHQ0x8gzZDHQsSVpIujr" data-pnid-children="bPX8PPqnuTCJIAFfNKqO1U">云帆 CloudSail Glass — 眼镜端 APP</title>
+<link data-page-node-id="lO8OJZaW1UTkeQ2XI4ra0M" href="https://fonts.googleapis.com" rel="preconnect">
+<link data-page-node-id="C01I92Zj25X6xzy1e1bXwr" crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link data-page-node-id="XNyaLbr2pad978VC6SnrCa" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style data-page-node-id="IQqFM9DH9mA4sTGL8OwdCv" data-pnid-children="1e8S1hnPzH0Cs7fMiClNAU">
+/* 云帆眼镜端：光学 HUD 方向。取景器主导，荧光黄绿单一强调色，等宽数据，四角准星。 */
+:root{
+  --bg:#080d0f; --surface:#0f181c; --surface-2:#162329; --surface-3:#1d3038;
+  --text:#eaf2ef; --muted:#8fa3a4; --faint:#5d7375; --accent:#c9f53d;
+  --accent-ink:#080d0f; --border:rgba(234,242,239,.13); --border-2:rgba(234,242,239,.26);
+  --up:#ff6b63; --down:#4ade9b; --warn:#f0b45b;
+  --font-d:"Chakra Petch","Noto Sans SC",sans-serif;
+  --font-b:"Noto Sans SC","IBM Plex Sans",sans-serif;
+  --font-m:"IBM Plex Mono",monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:
+  radial-gradient(60rem 40rem at 15% -10%,rgba(201,245,61,.07),transparent 60%),
+  radial-gradient(50rem 40rem at 100% 100%,rgba(40,110,125,.18),transparent 60%),
+  repeating-linear-gradient(90deg,transparent 0 48px,rgba(234,242,239,.02) 48px 49px),
+  var(--bg);
+  color:var(--text);font-family:var(--font-b);display:flex;align-items:center;justify-content:center;
+  padding:32px 16px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--font-m);font-variant-numeric:tabular-nums}
+
+/* 电脑端展示台：左侧项目说明，右侧手机 */
+.stage{display:flex;gap:56px;align-items:center;max-width:1180px;width:100%;justify-content:center}
+.stage-info{flex:1;max-width:400px}
+.stage-info .eyebrow{font-family:var(--font-m);font-size:11px;letter-spacing:.18em;color:var(--accent)}
+.stage-info h1{font-family:var(--font-d);font-weight:700;font-size:clamp(40px,5vw,64px);
+  line-height:1.02;letter-spacing:-.045em;margin:18px 0 16px}
+.stage-info h1 em{font-style:normal;color:var(--accent)}
+.stage-info p{color:var(--muted);font-size:14px;line-height:1.85;margin:0 0 22px}
+.stage-info .kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;
+  border-top:1px dashed var(--border);font-size:12px;color:var(--muted)}
+.stage-info .kv b{font-family:var(--font-m);color:var(--text);font-weight:500}
+.stage-info .note{margin-top:22px;padding:14px;border:1px dashed var(--border-2);
+  font-size:11px;color:var(--faint);line-height:1.7}
+.stage-info .note b{color:var(--accent)}
+
+/* 手机外壳 */
+.phone{width:390px;height:844px;flex:none;position:relative;border-radius:38px;
+  border:1px solid rgba(234,242,239,.22);background:#05090b;
+  box-shadow:0 0 0 9px #10171a,0 0 0 10px rgba(234,242,239,.14),0 40px 90px rgba(0,0,0,.7);
+  overflow:hidden}
+.phone::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  width:96px;height:22px;border-radius:14px;background:#05090b;z-index:30}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--bg)}
+.scanlines{position:absolute;inset:0;pointer-events:none;z-index:20;opacity:.45;
+  background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(0,0,0,.18) 3px 4px)}
+
+/* 状态栏 + 设备条 */
+.statusbar{display:flex;align-items:center;justify-content:space-between;height:36px;flex:none;
+  padding:0 20px;font-family:var(--font-m);font-size:10px;color:var(--text);z-index:5}
+.statusbar .right{display:flex;gap:9px;align-items:center;color:var(--muted)}
+.device-bar{display:flex;align-items:center;gap:10px;height:46px;flex:none;padding:0 16px;
+  border-bottom:1px solid var(--border);background:var(--surface)}
+.device-bar .logo{font-family:var(--font-d);font-weight:700;font-size:16px;letter-spacing:-.03em}
+.device-bar .logo i{font-style:normal;color:var(--accent)}
+.device-bar .dev{font-family:var(--font-m);font-size:9px;color:var(--faint);line-height:1.4}
+.device-bar .live{margin-left:auto;display:flex;align-items:center;gap:6px;
+  font-family:var(--font-m);font-size:9px;color:var(--accent)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 3px rgba(201,245,61,.14);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.4}}
+
+/* 模式切换 */
+.modes{display:flex;gap:6px;padding:10px 14px;flex:none;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border)}
+.modes::-webkit-scrollbar{display:none}
+.mode{flex:none;min-height:32px;padding:0 11px;border:1px solid var(--border);
+  border-radius:2px;font-family:var(--font-m);font-size:10px;color:var(--muted);
+  letter-spacing:.04em;transition:all .18s ease-out}
+.mode:hover{color:var(--text);border-color:var(--border-2)}
+.mode[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+
+/* 取景器：画面 + HUD 叠加 */
+.view{flex:1;min-height:0;overflow:hidden;position:relative;display:none;flex-direction:column}
+.view.on{display:flex}
+.viewfinder{position:relative;flex:1;min-height:0;margin:12px 14px 0;overflow:hidden;
+  border:1px solid var(--border-2);background:
+    radial-gradient(28rem 20rem at 62% 40%,rgba(48,96,104,.34),transparent 70%),
+    linear-gradient(160deg,#132024 0%,#0b1418 60%,#101c20 100%);}
+.viewfinder::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent 0 34px,rgba(234,242,239,.035) 34px 35px),
+             repeating-linear-gradient(0deg,transparent 0 34px,rgba(234,242,239,.035) 34px 35px)}
+/* 模拟画面里的货箱轮廓 */
+.scene{position:absolute;left:16%;top:24%;width:68%;height:54%;
+  background:linear-gradient(150deg,#2b3e42,#1a282c 60%,#223338);
+  border:1px solid rgba(234,242,239,.18);transform:skewY(-4deg);
+  box-shadow:18px 20px 40px rgba(0,0,0,.5)}
+.scene::before{content:"";position:absolute;left:8%;top:14%;width:52%;height:22%;
+  border:1px solid rgba(234,242,239,.14);background:rgba(234,242,239,.03)}
+.scene::after{content:"MX-4412 / LOT 2411";position:absolute;left:8%;bottom:12%;
+  font-family:var(--font-m);font-size:9px;color:rgba(234,242,239,.45);letter-spacing:.1em}
+/* 四角准星 */
+.cross{position:absolute;width:22px;height:22px;border-color:var(--accent);border-style:solid;z-index:3}
+.cross.tl{left:10px;top:10px;border-width:1px 0 0 1px}
+.cross.tr{right:10px;top:10px;border-width:1px 1px 0 0}
+.cross.bl{left:10px;bottom:10px;border-width:0 0 1px 1px}
+.cross.br{right:10px;bottom:10px;border-width:0 1px 1px 0}
+/* 检测框 */
+.detect{position:absolute;left:26%;top:33%;width:47%;height:38%;z-index:4;
+  border:1px solid var(--accent);box-shadow:0 0 0 1px rgba(201,245,61,.1),0 0 24px rgba(201,245,61,.12)}
+.detect::before{content:"";position:absolute;inset:0;
+  background:linear-gradient(to bottom,transparent 46%,rgba(201,245,61,.09) 50%,transparent 54%);
+  animation:sweep 2.6s linear infinite}
+@keyframes sweep{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+.detect span{position:absolute;top:-19px;left:-1px;padding:2px 6px;background:var(--accent);
+  color:var(--accent-ink);font-family:var(--font-m);font-size:9px;font-weight:600;white-space:nowrap}
+.hud-tl{position:absolute;left:16px;top:16px;z-index:5;font-family:var(--font-m);font-size:9px;
+  line-height:1.7;color:var(--muted)}
+.hud-tl b{color:var(--accent);font-weight:500}
+.hud-tr{position:absolute;right:16px;top:16px;z-index:5;text-align:right;
+  font-family:var(--font-m);font-size:9px;line-height:1.7;color:var(--muted)}
+.hud-bl{position:absolute;left:16px;bottom:16px;z-index:5;font-family:var(--font-m);
+  font-size:9px;line-height:1.7;color:var(--muted)}
+.hud-bl b{color:var(--text);font-weight:500}
+.rec{position:absolute;right:16px;bottom:16px;z-index:5;display:flex;align-items:center;gap:6px;
+  font-family:var(--font-m);font-size:9px;color:var(--up)}
+.rec i{width:7px;height:7px;border-radius:50%;background:var(--up);animation:pulse 1.2s infinite}
+
+/* 取景器下方：结论条 + 托管状态 */
+.console{padding:12px 14px 10px;flex:none}
+.console-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.console-head h3{margin:0;font-family:var(--font-d);font-size:15px;letter-spacing:-.01em}
+.console-head span{font-family:var(--font-m);font-size:9px;color:var(--faint)}
+.verdicts{display:flex;gap:6px}
+.verdict{flex:1;min-height:40px;border:1px solid var(--border-2);border-radius:2px;
+  font-family:var(--font-m);font-size:10px;color:var(--muted);
+  transition:all .18s ease-out}
+.verdict:hover{border-color:var(--text);color:var(--text)}
+.verdict[data-v="pass"].sel{background:var(--down);border-color:var(--down);color:#07120d;font-weight:600}
+.verdict[data-v="concede"].sel{background:var(--warn);border-color:var(--warn);color:#1a1206;font-weight:600}
+.verdict[data-v="reject"].sel{background:var(--up);border-color:var(--up);color:#1a0808;font-weight:600}
+.escrow{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 11px;
+  border:1px solid var(--border);background:var(--surface)}
+.escrow .ic{width:26px;height:26px;flex:none;display:grid;place-items:center;
+  border:1px solid var(--accent);color:var(--accent);font-size:12px}
+.escrow .txt{flex:1;min-width:0}
+.escrow .txt b{display:block;font-size:11px;font-weight:600}
+.escrow .txt small{font-family:var(--font-m);font-size:9px;color:var(--faint)}
+.escrow .amt{font-family:var(--font-m);font-size:13px;color:var(--accent);white-space:nowrap}
+.capture{display:flex;gap:8px;margin-top:10px}
+.btn{min-height:42px;padding:0 14px;border:1px solid var(--accent);background:var(--accent);
+  color:var(--accent-ink);font-family:var(--font-m);font-size:11px;font-weight:600;letter-spacing:.06em;
+  transition:all .18s ease-out}
+.btn:hover{background:transparent;color:var(--accent)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--muted);border-color:var(--border-2);flex:1}
+.btn.ghost:hover{color:var(--text);border-color:var(--text)}
+.btn:disabled{opacity:.5;background:transparent;color:var(--faint);border-color:var(--border)}
+.capture .btn{flex:1}
+
+/* 列表型视图（任务 / 履约 / 我的） */
+.panel{flex:1;min-height:0;overflow-y:auto;padding:14px}
+.panel::-webkit-scrollbar{width:4px}.panel::-webkit-scrollbar-thumb{background:var(--border-2)}
+.panel-title{font-family:var(--font-m);font-size:9px;letter-spacing:.16em;color:var(--faint);
+  margin:0 0 10px;text-transform:uppercase}
+.task{display:flex;gap:11px;padding:12px;border:1px solid var(--border);background:var(--surface);margin-bottom:9px}
+.task .idx{font-family:var(--font-m);font-size:10px;color:var(--accent);flex:none;padding-top:2px}
+.task .body{flex:1;min-width:0}
+.task .body b{font-size:12px;font-weight:600}
+.task .body p{margin:3px 0 8px;font-size:10px;color:var(--muted);line-height:1.6}
+.bar{height:3px;background:var(--surface-3);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.task .pct{font-family:var(--font-m);font-size:9px;color:var(--faint);margin-top:5px}
+.timeline{position:relative;padding-left:22px}
+.timeline::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:var(--border-2)}
+.node{position:relative;padding:0 0 18px}
+.node::before{content:"";position:absolute;left:-21px;top:5px;width:9px;height:9px;
+  border:1px solid var(--border-2);background:var(--bg);border-radius:50%}
+.node.done::before{border-color:var(--accent);background:var(--accent)}
+.node.now::before{border-color:var(--accent);box-shadow:0 0 0 3px rgba(201,245,61,.15)}
+.node b{font-size:12px;font-weight:600}
+.node .t{font-family:var(--font-m);font-size:9px;color:var(--faint);margin-left:8px}
+.node p{margin:3px 0 0;font-size:10px;color:var(--muted);line-height:1.6}
+.keyline{display:flex;justify-content:space-between;gap:10px;padding:11px 0;
+  border-bottom:1px dashed var(--border);font-size:11px;color:var(--muted)}
+.keyline b{font-family:var(--font-m);color:var(--text);font-weight:500}
+
+/* 字幕视图（谈判模式） */
+.sub-view{position:relative;flex:1;min-height:0;margin:12px 14px 0;padding:16px;
+  border:1px solid var(--border-2);background:
+    radial-gradient(24rem 16rem at 80% 0%,rgba(40,110,125,.2),transparent 70%),var(--surface);
+  display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.sub-top{font-family:var(--font-m);font-size:9px;color:var(--accent);letter-spacing:.1em}
+.sub-block{padding:10px 12px;border-left:2px solid var(--border-2);background:rgba(255,255,255,.02)}
+.sub-block.hot{border-left-color:var(--accent)}
+.sub-block .orig{font-family:var(--font-m);font-size:11px;color:var(--text);line-height:1.6}
+.sub-block .trans{font-size:11px;color:var(--muted);line-height:1.6;margin-top:4px}
+.sub-block .meta{font-family:var(--font-m);font-size:9px;color:var(--faint);margin-top:6px}
+.sub-foot{margin-top:auto;font-family:var(--font-m);font-size:9px;color:var(--faint);
+  display:flex;justify-content:space-between;border-top:1px dashed var(--border);padding-top:10px}
+
+/* OCR 视图 */
+.ocr-view{position:relative;flex:1;min-height:0;margin:12px 14px 0;padding:14px;
+  border:1px solid var(--border-2);background:var(--surface);overflow-y:auto}
+.doc{background:#e6e9e2;color:#1a2224;padding:14px;font-family:var(--font-m);font-size:10px;line-height:1.9}
+.doc h4{margin:0 0 10px;font-family:var(--font-m);font-size:11px;letter-spacing:.08em}
+.doc .row{display:flex;justify-content:space-between;border-bottom:1px solid rgba(0,0,0,.12);padding:2px 0}
+.doc .row.err{background:rgba(255,107,99,.24);outline:1px solid var(--up)}
+.ocr-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ocr-tags span{padding:3px 8px;border:1px solid var(--border-2);font-family:var(--font-m);font-size:9px;color:var(--muted)}
+.ocr-tags span.bad{border-color:var(--up);color:var(--up)}
+
+/* 底部导航 */
+.tabbar{display:flex;flex:none;height:62px;border-top:1px solid var(--border);background:var(--surface)}
+.tabbtn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  font-family:var(--font-m);font-size:9px;color:var(--faint);letter-spacing:.06em;
+  border-top:2px solid transparent;transition:all .18s ease-out}
+.tabbtn:hover{color:var(--text)}
+.tabbtn[aria-selected="true"]{color:var(--accent);border-top-color:var(--accent)}
+.tabbtn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6}
+.toast{position:absolute;left:50%;bottom:78px;transform:translate(-50%,12px);z-index:40;
+  padding:9px 14px;background:var(--accent);color:var(--accent-ink);
+  font-family:var(--font-m);font-size:10px;font-weight:600;opacity:0;pointer-events:none;
+  transition:all .3s var(--ease);white-space:nowrap;max-width:90%}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.eventline{font-family:var(--font-m);font-size:9px;color:var(--faint);padding:6px 14px;
+  flex:none;border-top:1px dashed var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+@media(max-width:900px){
+  .stage{flex-direction:column;gap:28px}
+  .stage-info{max-width:390px;width:100%}
+  body{padding:20px 12px;align-items:flex-start}
+}
+@media(max-width:430px){
+  body{padding:0;background:var(--bg)}
+  .stage-info{display:none}
+  .phone{width:100vw;height:100vh;border:0;border-radius:0;box-shadow:none}
+  .phone::before{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body data-page-node-id="3Y9DgYwWTfcWbc8ySVuuBu">
+<div data-page-node-id="9sJJnEmYndQiOKMbTEHhOO" class="stage">
+  <div data-page-node-id="6ZZkHeSVdhJCKAhgHXCI2K" class="stage-info">
+    <div data-page-node-id="KB4UZzIfkUtC7rnggiywM0" class="eyebrow"><!--pnid:3GeuGPQ3A8DtzOh4DkopFf-->CLOUDSAIL GLASS / G2 · APP v0.9.4</div>
+    <h1 data-page-node-id="rGS7LJNN8FN2DXWDH8Ig1A"><!--pnid:vWUlMYHVbRS7KOX89G0Rek-->云帆<em data-page-node-id="PDCXnngVcsD7nxHlXZA49b"><!--pnid:mvZsBJL43P8Gi8ZfbTeTOw-->眼镜</em><br data-page-node-id="6YvSXtGsgbSLsJC9Ln50Pu"><!--pnid:JLPIuXNcpKZZgnYxDyGtQK-->端 APP</h1>
+    <p data-page-node-id="CkqDfNYHfcZXOHjinV7cZk"><!--pnid:ZApDP6UofCMq4oZsCBb52L-->第一视角采集不落地，端侧脱敏后上链。买卖双方不用互信，只需要相信留痕。眼镜是入口，结算在后面。</p>
+    <div data-page-node-id="rVouUbkzFsehBGQF0eq6H7" class="kv"><span data-page-node-id="CtBiN1LaXkgvVXmaXk48vr"><!--pnid:WkoKRnGYAl08B14O08JbyJ-->设备</span><b data-page-node-id="devV5mNqvTr7dCSI2gxe3D"><!--pnid:UPltQUY1h0KFsWE6rrPeM7-->CSG2-0481 / 78%</b></div>
+    <div data-page-node-id="GoWuQ5JFFHg0rGeVSSLpuL" class="kv"><span data-page-node-id="76dmJDetURuvjVse3oxoRn"><!--pnid:8p0ILXDCHjaheUreqgbzQD-->云端节点</span><b data-page-node-id="Ox557L3zoeC0K3tNBMuGCH"><!--pnid:VIqzPc1tyaa5funHp9URaQ-->SG-03 · 182ms</b></div>
+    <div data-page-node-id="Ler8KFsLikKnpoUMPg1Amx" class="kv"><span data-page-node-id="0sISaaa1s0dl1zHv36bdm8"><!--pnid:jjFScNYwm13b7TQgFBPI3P-->当前批次</span><b data-page-node-id="ySAac6tnYh3YgfZQsXxNmz"><!--pnid:gk0cb9BNh0WuY3kVikwd5g-->#INSP-2411-089</b></div>
+    <div data-page-node-id="qGtTVlmAVt0RAaupYp00X9" class="kv"><span data-page-node-id="lM2pInK3XyNEa76s8BuTFc"><!--pnid:ZJ4Fvvp2MCGXfuUH6UVzs7-->托管合约</span><b data-page-node-id="oTDvGJil2ro3eMRdc1pkzW"><!--pnid:UB2QKVw25kd3SfxT8LD046-->FD-8891</b></div>
+    <div data-page-node-id="QsJDW4ENwXzhZsbqAIMUGi" class="kv"><span data-page-node-id="bhihHJDnkX3IxOylsmTO30"><!--pnid:PFhtesF7AIlqXLAjfD0Ys2-->抽成 / 计费</span><b data-page-node-id="NPMzPMNCWpgk8RffzodRD2"><!--pnid:2FVgOmTz7XviAbRrw4ZC2t-->¥0.06 / 切片</b></div>
+    <div data-page-node-id="dFBeTCBYgOeMAKGVzbaR9i" class="note"><!--pnid:1ZE4ZAchTgIk5uz5ZmnRiU-->四个模式共用一套留痕：<b data-page-node-id="5djtrDFKOVplc0opVMtNAg"><!--pnid:1mwtdui6WTdJatELuXTihS-->验货采集 · 谈判字幕 · 履约节点 · 单证 OCR</b><!--pnid:e3TVWPruOx3G376tgyVZiN-->。验货三态结论直接驱动 Fideight 智能合约放款，不经过人工审批。</div>
+  </div>
+
+  <div data-page-node-id="rP2dDI05LthKPREAW3p9N6" class="phone">
+    <div data-page-node-id="lSHVLV2EIyzY9YZPqe4hz9" class="screen">
+      <div data-page-node-id="nhZtIOcgKQzjq5vl2gBPBo" aria-hidden="true" class="scanlines"></div>
+      <div data-page-node-id="7cq8xzcHz53koTy3fPesrl" class="statusbar"><span data-page-node-id="7rtX5eEG9CG1bzY4cQAHTx" class="mono"><!--pnid:Z00FWR4Bf88Gl1NdO4abYr-->17:19</span><span data-page-node-id="aohn2b23jpd2Sn4DwYOviJ" class="right"><span data-page-node-id="oP5gfz3g9mLlfzK7osQfCf"><!--pnid:VuT6H9uJIXzlORafMP7BCc-->5G ▮▮▮</span><span data-page-node-id="ArhWQts67RIWqGodys3Hk9"><!--pnid:PgwheQiYnyhyLxUOO4PbKc-->78% ▮</span></span></div>
+      <div data-page-node-id="xPe3Fyha3YCpXp3M6MNT7d" class="device-bar">
+        <div data-page-node-id="ByF9LtCziSg1HDIpSjivqd"><div data-page-node-id="yFu7szcF0EwgYuCL9mJwfw" class="logo"><!--pnid:9WfPfDxIgYRtpdt4wkVb4X-->CLOUDSAIL<i data-page-node-id="uQZNT3sJD6I6vqAM9IXi7O"><!--pnid:1HjSIBkT1CEVjhea08k1wc-->·</i><!--pnid:KajuWNBGqUD7wynPE0mTVm-->GLASS</div><div data-page-node-id="zLahoCZak9nxKB5QvVFAGb" class="dev"><!--pnid:Bhq9S2o7dR47vt8GVdy6SH-->CSG2-0481 · SDK v0.9.1</div></div>
+        <div data-page-node-id="u0cAE6frSezpm09apoxwEZ" class="live"><i data-page-node-id="t17cvrEdRJn2wnZyzEbUyB" class="dot"></i><!--pnid:bWNxBwUSAClh2rjMDzhciq--> LIVE / SG-03</div>
+      </div>
+      <div data-page-node-id="w51LfnLjF4GaSkXmZmKYVG" aria-label="眼镜模式" class="modes" role="tablist">
+        <button data-page-node-id="WwQ7CdmxVpNegPSMRcyY8U" aria-pressed="true" class="mode" data-mode="inspect"><!--pnid:afRRAIHGfocuOPh0hMKR78-->验货采集</button>
+        <button data-page-node-id="Zw3EfNErlLCY77khEx9KTX" aria-pressed="false" class="mode" data-mode="talk"><!--pnid:vavPasOTIOZlzZl1K4vfBE-->谈判字幕</button>
+        <button data-page-node-id="wqzpM59Yp7sJTdRO6t0xoq" aria-pressed="false" class="mode" data-mode="node"><!--pnid:OIWgV8uwqMrJddXAtw0oM8-->履约节点</button>
+        <button data-page-node-id="sGrMJ4bQCmtP557jrIo7hH" aria-pressed="false" class="mode" data-mode="ocr"><!--pnid:FRliXWRe07bRXy0YnMdgzT-->单证 OCR</button>
+      </div>
+
+      <!--pnid:DmKHJYmezLRky0QdNw5iMi--><!-- 验货采集 -->
+      <section data-page-node-id="Zwi0CcGpokLVrejq3VdM7g" class="view on" id="v-inspect">
+        <div data-page-node-id="lKqf6yBWzGuk4j0JmYJWC9" class="viewfinder">
+          <div data-page-node-id="fjXf4QR7bymBpWaXKLSNx8" aria-hidden="true" class="scene"></div>
+          <i data-page-node-id="QhPUaWFKMjrZNujqfiOebz" class="cross tl"></i><i data-page-node-id="cNc9DU2V0Ywi2kOQ1mQSUO" class="cross tr"></i><i data-page-node-id="jiQKKQzSae8QyExdB6fN4v" class="cross bl"></i><i data-page-node-id="IIJ6pO1aEjQvleIe2GhQBu" class="cross br"></i>
+          <div data-page-node-id="yzJffmbSFDOwKgwv0757NV" class="hud-tl"><!--pnid:Xkjr33BvC9TRq7H0Oduk2x-->INSPECT / <b data-page-node-id="BTGJiD9T4HTkcSUWLRwzIj"><!--pnid:pSVOJinQlUfK6tx033wtcL-->#INSP-2411-089</b><br data-page-node-id="jO9JeNnKhAleY0yGyMjabN"><!--pnid:VXhTRKomOihM3n5NXgjJBC-->AQL 2.5 · 抽检 32 件<br data-page-node-id="XqCRBeSRLnf8WpFMGH9JdT"><!--pnid:KmIB6esVAFg8MWITUuAzOh-->SKU MX-4412</div>
+          <div data-page-node-id="TMYJztvpCw1osmUvB3ului" class="hud-tr"><!--pnid:QTM1jcWXudPEFETBI7UOSV-->ISO 800 · 1/120<br data-page-node-id="Pk1WgSBtRl4KXv3jVtUkzq"><!--pnid:Xng1u4aF02yGnuty2CSAwp-->EDGE MASK ON<br data-page-node-id="wSXx3unObi5gny4KGt56rT"><span data-page-node-id="wps6SgWGNqj19g4L8eOCfh" id="fps"><!--pnid:L9CUaDI2jgFyY9P5dRl38b-->24 FPS</span></div>
+          <div data-page-node-id="BobpwMxxTm3mvWmel21HUf" class="detect"><span data-page-node-id="3NojLmQK0weiTy4Ar2N0LF" id="detect-label"><!--pnid:4uz8MaAVH7AOvQ8VGB5ewz-->外观缺陷 0.94</span></div>
+          <div data-page-node-id="9EitJwVQH7MOiPN0efrMpM" class="hud-bl"><!--pnid:y6NOLXJ5ApFiuuLJOXEgcx-->切片 <b data-page-node-id="xos9tar1ReSDzBn6usHfef" id="slices"><!--pnid:F3HrOJG9xbYoviXvVmHz6s-->018</b><!--pnid:2N2J8lhSB6lRFqQzzV3BNY--> / 已上链 <b data-page-node-id="84AsjJ33Q7mky8um4kIM5s" id="hashes"><!--pnid:BJmWLnolvI21xVcdINSAzf-->018</b><br data-page-node-id="jjD2CmYaDCLNCMp3vhsBXy"><!--pnid:3InOmBQvZCD6UzlE4Jkt5e-->义乌仓 · 3 号验货位</div>
+          <div data-page-node-id="VnwwSpZ4yIrmLKrqyCC62h" class="rec" hidden id="rec"><i data-page-node-id="XXLWeQFJtJg8GAxbLBSU52"></i><!--pnid:G23p5e3TuKk0MhqfjvcsxV--> REC <span data-page-node-id="M1xbVfMLHGZ9mbhP9pG0ja" id="timer"><!--pnid:TF7Ojirtn2xFWnBhP6HjC4-->00:00</span></div>
+        </div>
+        <div data-page-node-id="b7ay4de5m7CkdHPepZVTyV" class="console">
+          <div data-page-node-id="GKY50XEhAibw4wqx6UhwBk" class="console-head"><h3 data-page-node-id="SrqY5D2OEf2SsGyGTPGtZR"><!--pnid:JktVTWvuuDEzuAM24XcXdo-->验货结论</h3><span data-page-node-id="Zy9MuIOQe4OT46bKt1fpWJ"><!--pnid:hMsclWzK0fRS4OPAMfjpPk-->三态直接驱动合约</span></div>
+          <div data-page-node-id="V25La70Iy5STcDm4n39Rgy" class="verdicts">
+            <button data-page-node-id="cWo6HWMo9pRMRzSIjWCVHP" class="verdict" data-v="pass"><!--pnid:dXecsxVm6IIScyHVYRxKkI-->合格</button>
+            <button data-page-node-id="Ikr4nqTwdwN0n7w2P6GUMQ" class="verdict" data-v="concede"><!--pnid:wo9a6UqhJoYQNy4dxnA3wS-->让步接收</button>
+            <button data-page-node-id="ZJWuqdJsTu1K0Gm0RuVbyn" class="verdict" data-v="reject"><!--pnid:rU8ztIJWyVcGi6J1XtUHZz-->拒收</button>
+          </div>
+          <div data-page-node-id="NW5eyGCuyhiAvaoAxQYoDy" class="escrow">
+            <div data-page-node-id="SHt8hzMBpBWVkl6SRyHV0k" class="ic"><!--pnid:muymI672POp79GFAneElH6-->◈</div>
+            <div data-page-node-id="Pqt6LINvcyy7rDyavIMJgC" class="txt"><b data-page-node-id="ZeNEzhznRhNEcP06qphxFm" id="escrow-title"><!--pnid:I7eQNsOQtsdorDvRYxYaWU-->合约 FD-8891 · 待验货结论</b><small data-page-node-id="VRABOyWC2Uk9FIc7egfZxP" id="escrow-sub"><!--pnid:kUqttcSsQl58iG9kvi2NsB-->托管中 · 未触发放款</small></div>
+            <div data-page-node-id="z8YrWEF2Ywy4YtdwRqpR85" class="amt" id="escrow-amt"><!--pnid:DBU8n5canPoiYekglwkNPq-->¥82,400</div>
+          </div>
+          <div data-page-node-id="4BsjrVmK7KhSpn8ZIESJIL" class="capture">
+            <button data-page-node-id="OFJg1itQnfTRHcTbtTvVfW" class="btn" id="cap-btn"><!--pnid:r2f6gu2WYH1MMQqqbPllGf-->开始采集</button>
+            <button data-page-node-id="qTfPA3u72I743z7BPECNRX" class="btn ghost" id="push-btn"><!--pnid:ZYosgVmZmCV7GXJhW4d3hD-->推送机器狗复核</button>
+          </div>
+        </div>
+      </section>
+
+      <!--pnid:VLwoU6CM7Oy8d91Eq5yn4i--><!-- 谈判字幕 -->
+      <section data-page-node-id="iBvda3HU2HW4ldi7JnEKgo" class="view" id="v-talk">
+        <div data-page-node-id="GlHCFFZP3iIaBdfAWzJs9P" class="sub-view">
+          <div data-page-node-id="lKI6ntbkD08LhS8sLMnLka" class="sub-top"><!--pnid:7ih9rMXsIJKDAGUWDgBSgl-->ARGUE TERMINAL / 实时转写 · 六向</div>
+          <div data-page-node-id="3Sjq9Mu1yMtB9rWpTpdPTX" class="sub-block"><div data-page-node-id="0gE2hKDrJPjEPQKHf06jXK" class="orig"><!--pnid:KHZhmRIA2eBNH9pCCSEd6s-->We can do 41.5 per unit, but only at 3,000 pcs.</div><div data-page-node-id="J3iJZLzgs6cXQeGQCS41GV" class="trans"><!--pnid:2l7sA3PgQcGvgbwRbUeJOh-->41.5 美元／件，但要 3,000 件起。</div><div data-page-node-id="HTKaCDUBewww0hNt7UWanL" class="meta"><!--pnid:GhTEty4fEWK4T0y1DE6g0y-->EN→ZH · 延迟 310ms · 置信 0.97</div></div>
+          <div data-page-node-id="0XJ96xwimiUHpeMNgr5Mtx" class="sub-block hot"><div data-page-node-id="q7qzrAYh0h0OV5KBoS3CjO" class="orig"><!--pnid:WhdvMv3xObejUQF91OnEXs-->历史成交区间 39.8 – 42.1，红线 40.2。</div><div data-page-node-id="jEWEACn7ssp3Sa79RyUEVJ" class="trans"><!--pnid:ASSCEu1yMXhJRJ9AX4gvgF-->底牌：可接受 ≤ 3,000 件，价格不低于 40.2。</div><div data-page-node-id="EZ2LUiTYHs8gCGkzGL5Kel" class="meta"><!--pnid:U5NV86NvrVdhVTmCfm1PMS-->议价策略 · 本地推理 · 语料不出设备</div></div>
+          <div data-page-node-id="FeXHqmiW1oXldrzVNIPdWY" class="sub-block"><div data-page-node-id="oaKDrlhEYdMjNouzsNa6n3" class="orig"><!--pnid:bXoE41KRfPsySbShfJV24L-->Тогда давайте зафиксируем 40.6 на 2800 штук.</div><div data-page-node-id="hlutgrCfbMyPYTeXDek1x6" class="trans"><!--pnid:MExg7vWcAXoIrnt9J9tXwp-->那就 40.6、2,800 件定下来。</div><div data-page-node-id="ycs1icMXtCG5cQfDQi6FLB" class="meta"><!--pnid:zF9EWtSbPWkORAlvd9wQmD-->RU→ZH · 延迟 380ms · 置信 0.93</div></div>
+          <div data-page-node-id="MSe5DRlrobd3oMiXsMkEVU" class="sub-foot"><span data-page-node-id="goTYLkWBZzTuhZQ0nASgXg"><!--pnid:zm2nlHoqRAXojLvMnGEDvE-->离线可用 · 纪要自动回写履约节点</span><span data-page-node-id="6ttLuSbjsVIvyuVGaOjn3W"><!--pnid:CRDWJASYubLNYpdbSpWlRU-->◉ REC</span></div>
+        </div>
+        <div data-page-node-id="fens4ISp1zvglXGycPAyfC" class="console" style="padding-top:10px">
+          <div data-page-node-id="KlVJGSn7tXWyfOVbETT6mR" class="escrow" style="margin-top:0"><div data-page-node-id="59gtE1DG0pdHVqPCOSIJ4V" class="ic"><!--pnid:ZHNTvl5orlamAXiy0XEdxF-->▸</div>
+            <div data-page-node-id="EtbYE6W9fukHrE40HIKcEv" class="txt"><b data-page-node-id="Dq31UDSbmbZTk0cPv2yBMJ"><!--pnid:NGAbOnvlSZyDQ18gkpuO5Y-->条款红线校验</b><small data-page-node-id="6oZpHAvXHJS4WLwrg5XCeM"><!--pnid:FyaXwD5gGxsfSI1Otw623u-->账期 / 验货标准 / 违约条款 3 项已核对</small></div>
+            <div data-page-node-id="ABymtlrL1u06LEJJMoNlps" class="amt" style="color:var(--down)"><!--pnid:G8tkFLWjd6ZWbixxOCAB3u-->通过</div></div>
+        </div>
+      </section>
+
+      <!--pnid:TWhhK4om75DV9V9ByWVk0i--><!-- 履约节点（tab「履约」也复用此视图） -->
+      <section data-page-node-id="UIbg0JZp1a50zYYAj4KNft" class="view" id="v-node">
+        <div data-page-node-id="aP2KZi42Zu8tVq5cKsJGMr" class="panel">
+          <p data-page-node-id="EdttpvkmmamWk6NdSKAHX9" class="panel-title"><!--pnid:vj00wF4GpGP449QozKkPG5-->履约节点 / ORDER #CS-2411-089</p>
+          <div data-page-node-id="5krBj7KQbwAZUDGaqcBqrU" class="timeline" id="timeline"></div>
+          <p data-page-node-id="SWq7ITk3n7rRjSVoIS2b9d" class="panel-title" style="margin-top:20px"><!--pnid:KQwCZPSvcglKMsjmZ1wKqa-->到手利润核算</p>
+          <div data-page-node-id="De2kGaLahuhW5pexmvrtTW" class="keyline"><span data-page-node-id="GUR6llqqasMeYSd0dCFiz3"><!--pnid:qIieplnneqFiop8IQKScHd-->货值 (2,800 × 40.6)</span><b data-page-node-id="C7HynmYKrh6xGOB2WcrMKG"><!--pnid:3PgEF26lNy1n8xAyxzeSN5-->¥ 812,000</b></div>
+          <div data-page-node-id="rjmSvQbkXVrBXLoA0yGPmW" class="keyline"><span data-page-node-id="rnKoyWgdlBbELxiN13vUIV"><!--pnid:uR0T8zLww6UG2daIXYvq01-->海运 + 关税 + 报关</span><b data-page-node-id="ayDPHIkVSr8kWggdhOd1TM"><!--pnid:gQ20tAALtiQtREhP8BSjns-->−¥ 96,240</b></div>
+          <div data-page-node-id="0ojfa6lQFdSEeIimaegM6c" class="keyline"><span data-page-node-id="cxuoxuUf9Prw9b8kWm2YSO"><!--pnid:7z3sAEDuiNzf7OV3Cc1ztH-->汇率锁汇成本</span><b data-page-node-id="3M4qZeN4f4fJHi6Spe60dT"><!--pnid:RsbSiNqIQn65s8DfP7cMWr-->−¥ 4,180</b></div>
+          <div data-page-node-id="eRwf57wYNqrdRtoFB6W7Dg" class="keyline"><span data-page-node-id="1JZVpy8TTmaYNpNWoP1DqC"><!--pnid:iJ0a1iLa9575tb0A73kjdw-->平台调用费 (12 次)</span><b data-page-node-id="KIE0jIlv28VIwR5EKyPDVW"><!--pnid:ufjre4bxZNOVAdFaACzamW-->−¥ 3.36</b></div>
+          <div data-page-node-id="3nj5c8o4a0hmmJLwIEvpv9" class="keyline"><span data-page-node-id="HFuksXkDu6BpFfN47t4Yc0"><!--pnid:ChyT7WMyKMOes2fPXe3eJk-->到手利润</span><b data-page-node-id="aqQL4oAgThFX7H2KXCEO8f" style="color:var(--accent)"><!--pnid:ydEeEB2ydnAHPkenOGsK0Z-->¥ 711,576.64</b></div>
+        </div>
+      </section>
+
+      <!--pnid:RgKiyKIlQZJoJLjOwVF4LE--><!-- 单证 OCR -->
+      <section data-page-node-id="NCibdzOikBXAdeLlXJMl1f" class="view" id="v-ocr">
+        <div data-page-node-id="jso5Q2TtxIdNPaRsi8RWJY" class="ocr-view">
+          <div data-page-node-id="qqHBjaM8XQsF3W48CKgH2T" class="doc">
+            <h4 data-page-node-id="4F1cIyKADjBQkLQDasLM4C"><!--pnid:0HUlzPmgRkrd42SMk5r9ZA-->COMMERCIAL INVOICE / CI-2411-089</h4>
+            <div data-page-node-id="gV1YJhznLloS8cSG3rNJTr" class="row"><span data-page-node-id="WOXOW8JWinkzx3NHzs3IG1"><!--pnid:i50py5LwVT58umxYPMLZOv-->SELLER</span><span data-page-node-id="l2Hned4WXTAObwXf1LHa1P"><!--pnid:vnPrT5uGL7EG5LFeeFejoD-->M&A HOLDINGS</span></div>
+            <div data-page-node-id="g0EonP5femfghzreHB65nN" class="row"><span data-page-node-id="IQyxDlPBbgPRF07FDTg4cN"><!--pnid:qPaSJB3H7hlcaLG1RUM5pf-->BUYER</span><span data-page-node-id="aISVDjxvjTBy6iuMWQzPcv"><!--pnid:BF5yvIQooRCwvO9UWjtHVm-->NORTHSHORE TRADING LLC</span></div>
+            <div data-page-node-id="ubuIwQ81wdtOk3Iew03RS2" class="row"><span data-page-node-id="W0x932FngF6wze762Y5qCg"><!--pnid:l3UyivJVrtUvWq9vu9WXS3-->HS CODE</span><span data-page-node-id="X7wuWRoSXaQDVOcv4Ugrpe"><!--pnid:As9hPsnM0t3puaSoFUzFTw-->8507.60.00</span></div>
+            <div data-page-node-id="7FSci83pS4iR6EVLcag1fO" class="row err"><span data-page-node-id="cm6Ne7WMxLWMsLe3SPGSl8"><!--pnid:02q6yCRLn5Ct81KWayE9QM-->QUANTITY</span><span data-page-node-id="0VJEg0iBuqaq2Tt0KrJylK"><!--pnid:zW7lgdsHwGwbygN9BdA9Nz-->2,800 / 装箱单 2,880 ⚠</span></div>
+            <div data-page-node-id="WyygamfQPEazexDiUfltpJ" class="row"><span data-page-node-id="VJhEDOoupRidrmXY7TZr0c"><!--pnid:pJrxI1b9ARFjwuW8pTSzoT-->UNIT PRICE</span><span data-page-node-id="TSF6uWMGasiYU44uzdyzRg"><!--pnid:0mibuoTRqeiahmUyeNQZHK-->USD 40.60</span></div>
+            <div data-page-node-id="gQiVP9ydq2bbIldj2AlD5s" class="row err"><span data-page-node-id="Uugyfj5THCJFyl1ixJjvvs"><!--pnid:2Ih4KERt4AEvLdPTSqfKJ7-->PORT</span><span data-page-node-id="rmkUxNn6ZjqwJ1q3rCqS8h"><!--pnid:IHzgOQjfIxbQsmhabas3ud-->NINGBO / 提单 SHANGHAI ⚠</span></div>
+            <div data-page-node-id="mvFtEFQqPpQHnhHAskS4Mw" class="row"><span data-page-node-id="h3Lb826tGeBkKSPkxgF9Ee"><!--pnid:q5LqmDajmz2fpdsHg4YhwU-->INCOTERM</span><span data-page-node-id="6V5Qey81j8mbHiKTD4WYba"><!--pnid:sRAeDWLnssVEnSJwEtOs4U-->FOB</span></div>
+          </div>
+          <div data-page-node-id="Qs5GuVu14YW01aMtsysth6" class="ocr-tags"><span data-page-node-id="0WWaQHVgi5xLUg9SgdrtuY"><!--pnid:RD9HzBlTgTEUkcmkko9vMm-->识别 42 字段</span><span data-page-node-id="4rm4Y8vc2lhMCUijZGxLGb"><!--pnid:XO5BS9QQ16rcJ1N2lOkqf5-->置信 0.96</span><span data-page-node-id="AhBhjSF9YqGaGhUEVokCjc" class="bad"><!--pnid:1Sz8WFqsgQH6ePgdU2MQCH-->2 处错配</span><span data-page-node-id="CdRJPYxEphdCz5A9IapeGT"><!--pnid:JoY6sezfGcpTQ8QqpcvPYO-->留痕 #CM-2411</span></div>
+        </div>
+        <div data-page-node-id="0Qc1uT5bJiikeeMqn2LMQN" class="console" style="padding-top:10px">
+          <div data-page-node-id="Yy3gyMQ6nZmJj1Rb5hJuNH" class="capture" style="margin-top:0"><button data-page-node-id="FfnOMUuZrBAXFlc1yiVcRp" class="btn" id="ocr-fix"><!--pnid:opOYC3lozwdvboX77wlCil-->回写错配字段</button><button data-page-node-id="0L3BEVRgfDt7630U435GRH" class="btn ghost" id="ocr-push"><!--pnid:N9KUjtXM23xFUsplnmdEab-->推送机器狗复核</button></div>
+        </div>
+      </section>
+
+      <!--pnid:aXkPYXpEYRZuU2K4TEVpho--><!-- 任务列表视图 -->
+      <section data-page-node-id="oYZaYBXeuDzxWSmXJGkbeO" class="view" id="v-tasks">
+        <div data-page-node-id="6CR4ZKUazLOM1yB6FtY0oo" class="panel">
+          <p data-page-node-id="CYEbYvnOMQa0h1DUW0Vsx3" class="panel-title"><!--pnid:yPA6RfH8RCGfoxfpyoVJdb-->今日任务 / 3 项</p>
+          <div data-page-node-id="VZBMNkWe59DAjHr8v9agQW" class="task"><div data-page-node-id="lZqyQUfLREvTzq7ztdPmEQ" class="idx"><!--pnid:ZLfojDoSDiLRobgzKe1H57-->01</div><div data-page-node-id="vQ3TiiBVyr1RBLnl1xs2VU" class="body"><b data-page-node-id="Qc1NMxZkGzrbkmRFa3pg77"><!--pnid:7vMemzguYXa1swrjYxHK7C-->储能电源抽检</b><p data-page-node-id="PUPh9AKEQbJR2AYtFV8e0o"><!--pnid:mNUlw7abYCD4RcQCMJVNKt-->义乌仓 3 号位 · AQL 2.5 · 32 件 · 合约 FD-8891</p><div data-page-node-id="K09OrddSRbPK1Sl9yOGmec" class="bar"><i data-page-node-id="CifmckXAnvzlRuwAQfD3TF" style="width:72%"></i></div><div data-page-node-id="oVIyMl5L70GGy6V6KurHlX" class="pct"><!--pnid:mH8nZ8vjgCn2urydKtjMNi-->23 / 32 件 · 进行中</div></div></div>
+          <div data-page-node-id="X9nWiytHw0aITFl5oiT010" class="task"><div data-page-node-id="YqWYzmhRPlHTpuZ5HL4AgJ" class="idx"><!--pnid:isAHkejvVe1ihqGASjncpe-->02</div><div data-page-node-id="3InMyOIMnX2yZtw0XkJ40C" class="body"><b data-page-node-id="KPTy5S5Gg0z57GzDaIdyc1"><!--pnid:tPCq5qoX30O5HSZmuUmXhb-->OEM 柔性定制首件确认</b><p data-page-node-id="MCNN281r8X5iJ5VOelgW3K"><!--pnid:q8ZoPRXC1P6UlGhExHpHSi-->Marguerite &amp; Asbury · 眼镜端留痕 · 客户远程复核</p><div data-page-node-id="HAczvg6o6jpjUaWudwmMQb" class="bar"><i data-page-node-id="M9spQeIa4Co1Vb4yh2pKbB" style="width:100%"></i></div><div data-page-node-id="RDVQExnvyQdXbr34bz1cxA" class="pct"><!--pnid:rpWDocxRi0QlBtUIAPct06-->已完成 · 09:42</div></div></div>
+          <div data-page-node-id="O8qFB0RQibLkbj728nG1j9" class="task"><div data-page-node-id="GssmrexSiwrgsg8yUYzeiA" class="idx"><!--pnid:4DPXlgxd33nMdADdim4I1Q-->03</div><div data-page-node-id="1bmz38cZvcbM8z6bhi3s0e" class="body"><b data-page-node-id="hKupoRXMNPsdBAXXLMMjh5"><!--pnid:N44pUNEx7pMOQDtocAtMa6-->夜间仓内巡检复核</b><p data-page-node-id="IFAEcnP7QrZIyoPZNOdUze"><!--pnid:rIt9ooeHIbRpUIs5U5uLoF-->机器狗 RD-07 推送 4 处异常，待人工第一视角确认</p><div data-page-node-id="6kN6lVor30giNsEKi5yQNa" class="bar"><i data-page-node-id="DnoreTERneoMUdz7Nna3MA" style="width:25%"></i></div><div data-page-node-id="LgHxx1KFYh6KreSOKhyLkc" class="pct"><!--pnid:Bg7FkM3AnsQHtuMmishF2D-->1 / 4 处 · 待处理</div></div></div>
+          <p data-page-node-id="1tufBSFaAmZ0Kt0I4SFZsF" class="panel-title" style="margin-top:20px"><!--pnid:ynEglk0KaETLpOpFQNudCr-->计价与留痕</p>
+          <div data-page-node-id="qHpxaa3M65hNwKzYb7J9CC" class="keyline"><span data-page-node-id="36uwCLxNA633EDdWZojbdy"><!--pnid:luIR5Vf0jSZrMVw1k37nlQ-->今日切片</span><b data-page-node-id="Xb1I48Iacr5TOefhT8XTed"><!--pnid:whzf8WL3VobNiB8IUI0ast-->1,204</b></div>
+          <div data-page-node-id="M7dh5BmEN8DrTSC3dbKtoA" class="keyline"><span data-page-node-id="bSxoZr3RJaZQtv0rFWAvxx"><!--pnid:IgbJG2jQZut1WGrQPhiTSD-->今日调用费</span><b data-page-node-id="Lt0uATO9fVrgPpRWE7Xvnq"><!--pnid:gq1peM5fCzYHpeuNT9lPYp-->¥ 72.24</b></div>
+          <div data-page-node-id="i5lnn42rGUorrc9EuFZll0" class="keyline"><span data-page-node-id="eGrn6JhowWTMM26HHjvHux"><!--pnid:OlXpVrYK1bBeBKWu4ykvpS-->上链成功率</span><b data-page-node-id="XLcoKbq2NVXawbnbq7BPGv"><!--pnid:qww0A5NXeAnsZ4HOCU5ZIE-->100%</b></div>
+          <div data-page-node-id="rMAhHP5AgZGXWGb0hri93G" class="keyline"><span data-page-node-id="TdUKClXR83qYJJkQZz7gOZ"><!--pnid:jkvk66RHTwUwv4ghVtXy1P-->争议冻结</span><b data-page-node-id="ZTFs906w9HO1BwMqf2nilg"><!--pnid:Tcs8JThJqpjvAQWcIA5G5V-->0 单</b></div>
+        </div>
+      </section>
+
+      <!--pnid:n9TMD9aw65qLI5qrM88jQc--><!-- 我的 / 设备 -->
+      <section data-page-node-id="ZiVogcvQwPKTgffCyhmRDS" class="view" id="v-me">
+        <div data-page-node-id="p9ePeGBamnoxFeQqlKlSxN" class="panel">
+          <p data-page-node-id="L27HStsbd9eqZT91K2puiT" class="panel-title"><!--pnid:xGqObTunichGsQeEJ89Vm8-->设备与连接</p>
+          <div data-page-node-id="NWF4vvwK6QYS2kZwzJQ7aF" class="keyline"><span data-page-node-id="nEPAe8dKEwD1mmBnzVBHqK"><!--pnid:rsF3ZEErXK6SCmx4YlgfgJ-->型号</span><b data-page-node-id="wLkLlmV5KK8rwIMhMSSmc0"><!--pnid:2eOR8NBoq0KUdwBU3zjShK-->CloudSail Glass G2</b></div>
+          <div data-page-node-id="0qIfbwFV7s8vfk4M3ZnvhP" class="keyline"><span data-page-node-id="2vCC4jkl5MWNiy7DWslJ42"><!--pnid:7ishU7bqXd3whWU0jWDIsy-->序列号</span><b data-page-node-id="LnUmlxTpusoV6kzzU8Zc4s"><!--pnid:OuzCxdNmAO1JlmPRo5ebgb-->CSG2-0481</b></div>
+          <div data-page-node-id="hXRHuIwzeNHl2v6ulCR1F9" class="keyline"><span data-page-node-id="RFjGsuUbIZTT7zGBNZPhN5"><!--pnid:JElYnywVPqNn6mEBkuUPGw-->SDK</span><b data-page-node-id="7wz24puYfeMD6EgBYuLgLv"><!--pnid:ykTuL6SQQGJMTY3qLmqxlB-->v0.9.1 / 边缘脱敏</b></div>
+          <div data-page-node-id="dwprCxBv6jgBLI8CQk45gb" class="keyline"><span data-page-node-id="SWOfLXx6vrxcn1TYHnl0gz"><!--pnid:YM1Rx9SCADNWWSWl7QqoYX-->电量 / 温度</span><b data-page-node-id="UhqMpQpGqDJ5lf9QEYi3NT"><!--pnid:yzzjVLxmkbUjC6amnUMCYn-->78% / 38.2°C</b></div>
+          <div data-page-node-id="ScwzyOoelfipHoeXNEK72h" class="keyline"><span data-page-node-id="3304xiBCCFVmM9sdgAldHo"><!--pnid:iRJEyIlnXCKlohuWUrgBrX-->云端节点</span><b data-page-node-id="M1zqzvywIDR9YADNJTurfm"><!--pnid:7Lmxic4Usi1B6XKMaTtqC9-->SG-03 · 182ms</b></div>
+          <div data-page-node-id="YKgOL6xlhU4Bv5scAjrLTb" class="keyline"><span data-page-node-id="AhkuVBWnnpkc0knql79kCs"><!--pnid:07JOtlFnWS775wxSFIn6dx-->结算链</span><b data-page-node-id="dJJppS9Y2CJnju2inkp8zp"><!--pnid:SSkYUudw4PC4aIF4Rre9Z8-->T+7 / CNY</b></div>
+          <p data-page-node-id="D7M09tw6x9UAgHe37KK6tD" class="panel-title" style="margin-top:20px"><!--pnid:fMVRkp4oGRBCE1IZxYH3MG-->关联 SKU</p>
+          <div data-page-node-id="qlg4FniD0F7YVjhXqicBkh" class="keyline"><span data-page-node-id="WbAsFN92x5xStQpQNrKSes"><!--pnid:9KKRRm4UdQAgINEJaGhtd4-->Fideight 验货托管</span><b data-page-node-id="Swqh2p12pkZZ1zvzfDHndD"><!--pnid:3uG9DtvN1ro8FTOJNXBYWU-->¥1.20 / 次</b></div>
+          <div data-page-node-id="m0t594HotpX49GLdIqqDio" class="keyline"><span data-page-node-id="hmj7pd5Oj2CpD0s8hrxWfE"><!--pnid:PZScpXxPUXiUslZ6IXdR1Y-->图像验货 QC</span><b data-page-node-id="VBP0EPuGMfxOpWGxnMBXrC"><!--pnid:Gv6GiRe4Y5Ie5zIFb7xUZi-->¥0.06 / 切片</b></div>
+          <div data-page-node-id="RTYTkFP0cpSHBkYY6VAm6d" class="keyline"><span data-page-node-id="pnHcBGyYqASFp1G2j4KWRl"><!--pnid:1olhuQlGrMFO7RVqjqYhAy-->眼镜端采集 SDK</span><b data-page-node-id="Rxoswm7ojCF0Ek1POzJ4RM"><!--pnid:YatK7kI2y2lDW04wL713Vq-->¥0.02 / 切片</b></div>
+          <div data-page-node-id="GhzvsS7oJCFQkGsuZCDUgD" class="keyline"><span data-page-node-id="6Dx238PvBFgCuRALpnfM9K"><!--pnid:bJsx6dp8aBq07Wirgk73SH-->CloudSail OS 利润核算</span><b data-page-node-id="b84u76zqJuIEQca7szR2zD"><!--pnid:orJdrprDvncEeZCBQaU9v7-->¥0.28 / 次</b></div>
+          <p data-page-node-id="SYuGqTs4FFfBUPbxUixJy8" class="panel-title" style="margin-top:20px"><!--pnid:i2XiB0kd3IazS0IXWNcueF-->权限</p>
+          <div data-page-node-id="HDXPzrkbja2PA2TAvfx20I" class="keyline"><span data-page-node-id="T12OxrRHFJPVzeF5PckdIY"><!--pnid:ZJ3NOno1POYVizr5oCIlnD-->人脸 / 单据字段脱敏</span><b data-page-node-id="xAwBnuvX5nQi8r97je1T3B" style="color:var(--down)"><!--pnid:PqBmgYvUYRBORveTbHUt44-->开启</b></div>
+          <div data-page-node-id="Y1oGFfR1DJFDGLv9zfzV0l" class="keyline"><span data-page-node-id="ZDpjcM65ZPmpzwvA58QRuZ"><!--pnid:muzGukRr4VWCTEiR6OXvmZ-->语料出设备</span><b data-page-node-id="0lB1hyl5Jq8AIwbkrVQB1a" style="color:var(--up)"><!--pnid:SJIBfPTRbkG1siGLox0TFE-->禁止</b></div>
+          <div data-page-node-id="uTb0X8FzYG4yEZVa7fMNUm" class="keyline"><span data-page-node-id="qpbdcNK8fkk06YRoWNsbPS"><!--pnid:wC47MVbbeRJVPWWE5wA9uY-->弱网断点续传</span><b data-page-node-id="DSSW3b1IofPR0ztvE5gLSE" style="color:var(--down)"><!--pnid:HG2fZkrJah3tDiUnEbZrXt-->开启</b></div>
+        </div>
+      </section>
+
+      <div data-page-node-id="73YVqN7LXSa2qw6E9JWpWS" class="eventline" id="eventline"><!--pnid:KeqyDTzAq22CUcC1cxIhSJ-->17:19:02 · 网关心跳正常 · 结算链同步至 #18,402,771</div>
+      <nav data-page-node-id="9eLjGotj9j8bM6akExjzt6" aria-label="底部导航" class="tabbar" role="tablist">
+        <button data-page-node-id="jLQwK0OdDRT8YndDVNTPhd" aria-selected="true" class="tabbtn" data-view="v-inspect"><svg data-page-node-id="qixI4IPgf5B7ALRK51pKba" viewBox="0 0 20 20"><path data-page-node-id="oFApOqxBtBgG7EaFTl8Dl1" d="M2 7V3h4M14 3h4v4M18 13v4h-4M6 17H2v-4"/><circle data-page-node-id="dmwHFOL6dYNvGqnejNgONK" cx="10" cy="10" r="3"/></svg><!--pnid:YhTxYWwlmKJ3EJUCUfxc5W-->取景</button>
+        <button data-page-node-id="J045yL1ZjWyVPAiDErZDQs" aria-selected="false" class="tabbtn" data-view="v-tasks"><svg data-page-node-id="xljCD1ad3Jvg5q990ohghG" viewBox="0 0 20 20"><path data-page-node-id="P1NclbDrnwKP3pRK29A1Xw" d="M4 5h12M4 10h12M4 15h8"/></svg><!--pnid:SOJARNlRtSSGqD7kiCHcZx-->任务</button>
+        <button data-page-node-id="6KdSln5FaNUtVSZQlZr1Rl" aria-selected="false" class="tabbtn" data-view="v-node"><svg data-page-node-id="8kjLr6UHApkmBfGVGUUmmM" viewBox="0 0 20 20"><circle data-page-node-id="wz5LO9XkYoztQw0f6yc9xk" cx="4" cy="10" r="2"/><circle data-page-node-id="GF0QxO9npECQY5T3HEzCIl" cx="16" cy="10" r="2"/><path data-page-node-id="pbDPYgSPWpUpBaGVm6wnw9" d="M6 10h8"/></svg><!--pnid:0npwHTMz83T8R2bSHezzfM-->履约</button>
+        <button data-page-node-id="wx8dtj7Z2Pl1Xic105i0wn" aria-selected="false" class="tabbtn" data-view="v-me"><svg data-page-node-id="2wI2f72igCAJQvB8ItLlwy" viewBox="0 0 20 20"><circle data-page-node-id="QuSo27zDIHI3xKUUdtZ26g" cx="10" cy="7" r="3"/><path data-page-node-id="VXqPqGFTr0lXr5k0nflTjJ" d="M4 17c0-3 2.7-5 6-5s6 2 6 5"/></svg><!--pnid:qA5kuxzz1pK8z6ocs2x30W-->我的</button>
+      </nav>
+      <div data-page-node-id="zKFlJ3LlfDPyLS9uyllf6v" class="toast" id="toast"></div>
+    </div>
+  </div>
+</div>
+
+<script data-page-node-id="xOicy5aIQhl8SQCC0eBUam" data-pnid-children="zRZGVSqEAbZWhc7frdHF4t">
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const pad=n=>String(n).padStart(2,'0');
+let capturing=false, seconds=0, slices=18, timerId=null, verdict=null;
+
+function toast(msg){
+  const t=$('#toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function log(msg){
+  const d=new Date();
+  $('#eventline').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} · ${msg}`;
+}
+function showView(id){
+  $$('.view').forEach(v=>v.classList.toggle('on',v.id===id));
+  $$('.tabbtn').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.view===id)));
+  // 取景类模式同步模式条
+  if(['v-inspect','v-talk','v-node','v-ocr'].includes(id)){
+    const m={'v-inspect':'inspect','v-talk':'talk','v-node':'node','v-ocr':'ocr'}[id];
+    $$('.mode').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
+  }
+}
+$$('.tabbtn').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+$$('.mode').forEach(b=>b.addEventListener('click',()=>showView('v-'+b.dataset.mode)));
+
+/* 采集状态机：开始 → 计时 + 切片累加 + 检测框变化 → 停止 */
+const LABELS=['外观缺陷 0.94','标签错配 0.88','封箱完好 0.97','HS 校验 0.91','尺寸偏差 0.86'];
+$('#cap-btn').addEventListener('click',()=>{
+  capturing=!capturing;
+  const btn=$('#cap-btn');
+  if(capturing){
+    btn.textContent='停止采集'; btn.style.background='transparent'; btn.style.color='var(--accent)';
+    $('#rec').hidden=false; log('开始采集 · 端侧脱敏开启 · 切片实时上链');
+    timerId=setInterval(()=>{
+      seconds++; $('#timer').textContent=`${pad(Math.floor(seconds/60))}:${pad(seconds%60)}`;
+      if(seconds%2===0){
+        slices++; $('#slices').textContent=pad(slices); $('#hashes').textContent=pad(slices);
+        $('#detect-label').textContent=LABELS[Math.floor(Math.random()*LABELS.length)];
+        $('#fps').textContent=(22+Math.floor(Math.random()*5))+' FPS';
+      }
+    },1000);
+    toast('采集已启动 / REC');
+  }else{
+    btn.textContent='开始采集'; btn.style.background=''; btn.style.color='';
+    $('#rec').hidden=true; clearInterval(timerId);
+    log(`采集停止 · ${pad(slices)} 个切片全部上链 · 费用 ¥${(slices*0.06).toFixed(2)}`);
+    toast(`已上链 ${pad(slices)} 个切片`);
+  }
+});
+
+/* 三态结论 → 智能合约状态 */
+const VERDICTS={
+  pass:{title:'合约 FD-8891 · 全额放款',sub:'验货合格 · 已触发结算 T+7',amt:'¥82,400',color:'var(--accent)',toast:'合格 → 全额放款已触发'},
+  concede:{title:'合约 FD-8891 · 部分放款',sub:'让步接收 · 扣减 6% 后结算',amt:'¥77,456',color:'var(--warn)',toast:'让步接收 → 扣减 6%'},
+  reject:{title:'合约 FD-8891 · 冻结',sub:'拒收 · 争议转第三方复核节点',amt:'¥0',color:'var(--up)',toast:'拒收 → 资金已冻结'}
+};
+$$('.verdict').forEach(b=>b.addEventListener('click',()=>{
+  $$('.verdict').forEach(x=>x.classList.remove('sel'));
+  b.classList.add('sel'); verdict=b.dataset.v; const v=VERDICTS[verdict];
+  $('#escrow-title').textContent=v.title; $('#escrow-sub').textContent=v.sub;
+  $('#escrow-amt').textContent=v.amt; $('#escrow-amt').style.color=v.color;
+  log(`验货结论「${b.textContent}」上链 · 合约 FD-8891 状态更新`);
+  toast(v.toast);
+}));
+$('#push-btn').addEventListener('click',()=>{
+  log('复核请求已推送机器狗 RD-07 · 队列 #Q-119');
+  toast('已推送 RD-07 复核');
+});
+$('#ocr-fix').addEventListener('click',()=>{
+  $$('.doc .row.err').forEach(r=>{r.classList.remove('err');r.lastChild.textContent=r.lastChild.textContent.replace(' ⚠',' ✓ 已回写');});
+  $$('.ocr-tags span.bad').forEach(s=>{s.classList.remove('bad');s.textContent='错配已回写';});
+  log('单证 2 处错配已回写 · 留痕 #CM-2411');
+  toast('字段已回写并留痕');
+});
+$('#ocr-push').addEventListener('click',()=>{
+  log('单证复核推送机器狗 RD-07 · 队列 #Q-120'); toast('已推送 RD-07 复核');
+});
+
+/* 履约时间轴 */
+const NODES=[
+  {s:'done',t:'11-28 09:12',b:'合同与价格锁定',p:'40.6 USD × 2,800 件，条款红线校验通过'},
+  {s:'done',t:'12-02 14:30',b:'工厂排产与首件确认',p:'Marguerite & Asbury 柔性定制线，眼镜端留痕'},
+  {s:'done',t:'12-09 10:04',b:'资金进入托管',p:'Fideight 合约 FD-8891，¥82,400 锁定'},
+  {s:'now',t:'12-11 17:19',b:'验货与单证校验',p:'AQL 2.5 抽检进行中，单证 2 处错配待回写'},
+  {s:'',t:'待定',b:'放款与报关',p:'结论三态驱动放款，报关单证一致性复核'},
+  {s:'',t:'待定',b:'海运与回款',p:'锁汇成本已计入到手利润'}
+];
+$('#timeline').innerHTML=NODES.map(n=>`<div class="node ${n.s}"><b>${n.b}</b><span class="t">${n.t}</span><p>${n.p}</p></div>`).join('');
+</script>
+</body>
+</html>
