@@ -34,3 +34,5 @@ git add -A && git commit -m "update products" && git push
 ```
 
 推送到 `main` 后 GitHub Pages 自动重新构建，约 1 分钟内生效。
+
+构建校验：2026-12-14 01:52:02
