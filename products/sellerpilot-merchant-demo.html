@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html data-page-node-id="XEde0tB0c0LP2Ata8NXsjA" lang="zh-CN">
+<head data-page-node-id="rsqmAHqL7wFV1GSJbQDJHQ">
+
+<meta data-page-node-id="8O4VshNbcjnTKvU79iv0Og" charset="UTF-8">
+<meta data-page-node-id="7xdmLk05CG6HsF2IlmlZam" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="SPYNawinL4u1L3Yg6nOTVN" data-pnid-children="54Hd7TJeqoKp0vBCDVW4XJ">SellerPilot.ai · 商户端 Demo — 从"拍脑袋"到"调参数"</title>
+<style data-page-node-id="mOclOQWovhMhJBVgjxsaq3" data-pnid-children="b1X6DpUdBK0wUK6prHu4th">
+  :root {
+    --brand: #1565C0;
+    --brand-light: #E8F1FB;
+    --brand-deep: #0D47A1;
+    --ink: #161613;
+    --muted: #6E6D66;
+    --bg: #FAFAF8;
+    --card: #FFFFFF;
+    --wash: #EDEBE3;
+    --line: #E3E1DA;
+    --good: #2E7D32;
+    --warn: #F9A825;
+    --bad: #C62828;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--ink);
+    line-height: 1.6; padding-bottom: 60px;
+  }
+  header {
+    background: linear-gradient(135deg, var(--brand-deep) 0%, var(--brand) 70%);
+    color: #fff; padding: 26px 24px 22px;
+  }
+  .header-inner { max-width: 1080px; margin: 0 auto; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .logo { font-size: 26px; font-weight: 800; letter-spacing: 0.2px; }
+  .logo .ai { color: #FFD54F; }
+  .slogan { font-size: 15px; opacity: 0.92; }
+  .badge { font-size: 12px; background: rgba(255,255,255,0.16); padding: 3px 10px; border-radius: 20px; }
+  .header-sub { max-width: 1080px; margin: 8px auto 0; font-size: 13px; opacity: 0.85; }
+  nav {
+    max-width: 1080px; margin: -20px auto 0; padding: 0 24px;
+    display: flex; gap: 8px; flex-wrap: wrap; position: relative; z-index: 2;
+  }
+  nav button {
+    border: none; cursor: pointer; font-size: 15px; font-weight: 600;
+    padding: 12px 22px; border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--wash); color: var(--muted); transition: all .18s;
+    font-family: inherit;
+  }
+  nav button.active { background: var(--card); color: var(--brand); box-shadow: 0 -3px 10px rgba(22,22,19,0.06); }
+  main { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .panel { display: none; background: var(--card); border-radius: 0 0 var(--radius) var(--radius); box-shadow: 0 4px 24px rgba(22,22,19,0.07); padding: 28px; }
+  .panel.active { display: block; }
+  .grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  h3.sec { font-size: 16px; color: var(--brand); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  h3.sec::before { content: ""; width: 5px; height: 18px; background: var(--brand); border-radius: 3px; display: inline-block; }
+  /* 滑块 */
+  .field { margin-bottom: 18px; }
+  .field label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .field label .val { color: var(--brand); font-weight: 800; }
+  .field .hint { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  input[type=range] { width: 100%; accent-color: var(--brand); height: 26px; cursor: pointer; }
+  input[type=number], select {
+    width: 100%; padding: 9px 12px; font-size: 15px; border: 1.5px solid var(--line);
+    border-radius: 8px; background: #fff; font-family: inherit; color: var(--ink);
+  }
+  input[type=number]:focus, select:focus { outline: none; border-color: var(--brand); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  /* 结果区 */
+  .score-hero { text-align: center; padding: 18px 0 8px; }
+  .score-num { font-size: 72px; font-weight: 800; color: var(--brand); line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .score-num small { font-size: 30px; }
+  .grade { display: inline-block; margin-top: 6px; padding: 4px 18px; border-radius: 20px; color: #fff; font-weight: 800; font-size: 15px; letter-spacing: 1px; }
+  .grade-desc { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+  .factor-bars { margin-top: 18px; }
+  .factor-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 13px; }
+  .factor-row .fname { width: 92px; flex-shrink: 0; color: var(--muted); }
+  .factor-row .fbar { flex: 1; height: 10px; background: var(--wash); border-radius: 6px; overflow: hidden; }
+  .factor-row .fbar i { display: block; height: 100%; border-radius: 6px; transition: width .3s; }
+  .factor-row .fval { width: 40px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .advice { margin-top: 18px; background: var(--brand-light); border-left: 4px solid var(--brand); border-radius: 0 10px 10px 0; padding: 14px 16px; font-size: 13.5px; }
+  .advice b { color: var(--brand-deep); }
+  .advice ul { margin: 6px 0 0 18px; }
+  .advice li { margin-bottom: 4px; }
+  /* 结果卡 */
+  .kpi-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 16px; }
+  .kpi { flex: 1; min-width: 130px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-align: center; }
+  .kpi .k-label { font-size: 12.5px; color: var(--muted); }
+  .kpi .k-value { font-size: 26px; font-weight: 800; color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi .k-value.blue { color: var(--brand); }
+  .kpi .k-unit { font-size: 12px; color: var(--muted); }
+  .formula { margin-top: 16px; font-size: 12.5px; color: var(--muted); background: var(--bg); border-radius: 10px; padding: 12px 14px; font-family: "SF Mono", Consolas, monospace; }
+  .formula b { color: var(--brand); }
+  /* 价格带图 */
+  .priceband { margin-top: 20px; }
+  .band-track { position: relative; height: 46px; margin-top: 30px; }
+  .band-range { position: absolute; top: 18px; left: 0; right: 0; height: 10px; background: var(--wash); border-radius: 6px; }
+  .band-fill { position: absolute; top: 18px; height: 10px; background: linear-gradient(90deg, #A7C4E8, var(--brand)); border-radius: 6px; }
+  .band-marker { position: absolute; top: 4px; transform: translateX(-50%); text-align: center; transition: left .25s; }
+  .band-marker .dot { width: 16px; height: 16px; background: var(--brand); border: 3px solid #fff; border-radius: 50%; margin: 0 auto; box-shadow: 0 1px 6px rgba(13,71,161,0.4); }
+  .band-marker .mlabel { font-size: 11px; color: var(--brand-deep); font-weight: 700; white-space: nowrap; margin-top: 20px; }
+  .band-tick { position: absolute; top: 34px; transform: translateX(-50%); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .pulse-note { font-size: 12px; color: var(--muted); margin-top: 34px; }
+  .pulse-note b { color: var(--brand); }
+  /* 雷达图 */
+  .radar-wrap { display: flex; justify-content: center; margin-top: 6px; }
+  /* 模拟按钮 */
+  .btn {
+    display: inline-block; border: none; cursor: pointer; font-family: inherit;
+    background: var(--brand); color: #fff; font-size: 14.5px; font-weight: 700;
+    padding: 11px 22px; border-radius: 10px; transition: background .15s;
+  }
+  .btn:hover { background: var(--brand-deep); }
+  .btn.ghost { background: #fff; color: var(--brand); border: 1.5px solid var(--brand); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .sim-log { margin-top: 12px; font-family: "SF Mono", Consolas, monospace; font-size: 12px; background: #1D1D1B; color: #9BE29B; border-radius: 10px; padding: 12px 14px; max-height: 150px; overflow-y: auto; line-height: 1.7; }
+  .sim-log .t { color: #7C7C76; }
+  /* 报告 */
+  .report-box { width: 100%; height: 150px; margin-top: 10px; font-size: 12.5px; font-family: inherit; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; color: var(--ink); resize: vertical; background: var(--bg); }
+  .copy-tip { font-size: 12px; color: var(--good); margin-top: 6px; visibility: hidden; }
+  footer { max-width: 1080px; margin: 26px auto 0; padding: 0 24px; font-size: 12px; color: var(--muted); text-align: center; }
+  footer b { color: var(--brand); }
+</style>
+</head>
+<body data-page-node-id="RuVVZ4kVg4RNO2LojfkSY7">
+
+<header data-page-node-id="FGwZPHODjhdbdFwgb2ctXU">
+  <div data-page-node-id="7IaBQoceTqOMIfAGodqaKx" class="header-inner">
+    <span data-page-node-id="fZpV2Z3IyyZ4bUzHHUpkHn" class="logo"><!--pnid:EukbJskm9IzhKuAJYCJ6tu-->SellerPilot<span data-page-node-id="IVWW5OsO8vqw4MFTadbqlT" class="ai"><!--pnid:Vw9auKZHHRwoUVWSmjZfI1-->.ai</span></span>
+    <span data-page-node-id="3QtqQ5jMJH9HHbpa4EnBnv" class="slogan"><!--pnid:xYSOVmQY10ayzbLyxsquwY-->跨境电商量化决策引擎 — 从"拍脑袋"，到"调参数"</span>
+    <span data-page-node-id="lEGxryJSgIxwf4loutdnWk" class="badge"><!--pnid:73EazcyfNdbq5VSyHjiapf-->商户端 · Demo v0.1</span>
+  </div>
+  <div data-page-node-id="bYNKmGT9IrCmVed7s7OvWm" class="header-sub"><!--pnid:z4s9totGdcl3oEueKgcT1x-->把金融量化的多因子逻辑用在电商决策上：爆品概率测算 · 毫秒级动态定价 · 备货测算 · 极简验证。本页所有计算在本地浏览器完成，数据不出本机。</div>
+</header>
+
+<nav data-page-node-id="Opk2j47mgGUmn9MzmKhvUg">
+  <button data-page-node-id="Nvyu29bl30gvLRl0P25ry6" class="active" data-tab="t1" onclick="showTab('t1', this)"><!--pnid:HzJG8Smcpj2b1lo7VHvDu8-->① 爆品概率测算</button>
+  <button data-page-node-id="7S5M8cFJulZnH0ddTzPQ07" data-tab="t2" onclick="showTab('t2', this)"><!--pnid:vdClbFGn75Yw64Ri0S3AoL-->② 动态定价模拟</button>
+  <button data-page-node-id="xaa7bJSTNkfCZr2i7Yd3su" data-tab="t3" onclick="showTab('t3', this)"><!--pnid:NFcwggwQUlHNbPIAXpWwJh-->③ 备货测算</button>
+  <button data-page-node-id="0HsCdo3FvkAeobKM6UWdh8" data-tab="t4" onclick="showTab('t4', this)"><!--pnid:CwcQL39wVbFkbAPvkfKu0l-->④ 2000 元极简验证</button>
+</nav>
+
+<main data-page-node-id="yGzhGJENFBAiO7vHWuYmbt">
+
+<!--pnid:uwisDEAOAG4bVsuJ84mlmV--><!-- ============ Tab 1 爆品概率 ============ -->
+<section data-page-node-id="FwkGVouPt1aHmlxGHgS72M" class="panel active" id="t1">
+  <div data-page-node-id="CpXyFpK7h2YpiLqPgaSsAE" class="grid">
+    <div data-page-node-id="BQUn0lrhE3JJw5AwvBS8rm">
+      <h3 data-page-node-id="APCYBQBDdcZI4PhBcbnnuw" class="sec"><!--pnid:YBGEhJynhnAD71QEw7P6YW-->输入产品六因子（0–100 分）</h3>
+      <div data-page-node-id="IMKyAaR8A5QeJb33qzNXw3" class="field"><label data-page-node-id="ygzgpa465xbgOhbWJnCGYR"><!--pnid:4MXhxvROYgqEA8XmHS9QbS-->市场需求热度 <span data-page-node-id="7FOj7x8J4TnL5EJoZSshWB" class="val" id="v-f1"><!--pnid:iEYK2GUFgQjzyd7rRgh6j6-->70</span></label>
+        <div data-page-node-id="BRQNAWVEKjvUaiiAZlH0cN" class="hint"><!--pnid:6SAnApRyThfFkGwGXa06Zq-->关键词搜索趋势、同类目近期增速——需求是不是在涨？</div>
+        <input data-page-node-id="jrsPIHif9vg4GHZvh8HIaR" id="f1" max="100" min="0" oninput="recalc1()" type="range" value="70"></div>
+      <div data-page-node-id="66DcQZY6vI0BHZtLnYbw4A" class="field"><label data-page-node-id="Cnn90CMst4bNfAiRETKLPE"><!--pnid:UD8RQ9imi1khjlqCzAHbBn-->价格优势 <span data-page-node-id="4rTssRfheZLl6SM7F7eFGa" class="val" id="v-f2"><!--pnid:JZRNkNdBnCX781eZZBXCSG-->65</span></label>
+        <div data-page-node-id="aNQXecv1cxJ0aIKCRzZIG5" class="hint"><!--pnid:OVIdLPTfVAXPtSXhscXbNM-->出厂价到跨境终售价之间的毛利空间有多大？</div>
+        <input data-page-node-id="XrHcST0WjPuK6SMim3JOFI" id="f2" max="100" min="0" oninput="recalc1()" type="range" value="65"></div>
+      <div data-page-node-id="4RrKOxxcG4ZGCcXdOihYeI" class="field"><label data-page-node-id="ZWfUcCJU1rlhpxFyPXCdLN"><!--pnid:jJV1VHiYf3nUm0IUMP3IRy-->竞争强度（反向：越低越好） <span data-page-node-id="Wk7NgPsXWO93bXUXOBNDUu" class="val" id="v-f3"><!--pnid:3NTI7SqAFhk7XG9Ov9HrpW-->55</span></label>
+        <div data-page-node-id="9pBHIywL3xAUBl5j7ijGvq" class="hint"><!--pnid:knRIgk6hTrbjIKdfJHSFm7-->同款竞品数量与广告卷度——红海拉低爆品概率。</div>
+        <input data-page-node-id="t9zeMMBewQuZiSt4tGil0A" id="f3" max="100" min="0" oninput="recalc1()" type="range" value="55"></div>
+      <div data-page-node-id="Ndo5d5roSdxycYklqgs404" class="field"><label data-page-node-id="gCwVR04cW35QX6FjVVkz7g"><!--pnid:0GADjCmxPDymX6iVTcvJAN-->内容适配度 <span data-page-node-id="2Qpp7iW6hIP50ts8iYDaCW" class="val" id="v-f4"><!--pnid:eHnaRLX26hQWlZQhXu9BFy-->60</span></label>
+        <div data-page-node-id="bNBNyXVe3Jf8KmKsx9JonK" class="hint"><!--pnid:b6yCBQ4lIOeEMwb6dXjUTa-->产品是否适合直播/短视频演示？效果可见的产品更易爆。</div>
+        <input data-page-node-id="YU3OqKy3PmRc8DhHJhTql0" id="f4" max="100" min="0" oninput="recalc1()" type="range" value="60"></div>
+      <div data-page-node-id="17QloDWojf9GuI6c0M1UO7" class="field"><label data-page-node-id="iuPXdqxC7vaUyx79YSh0Tg"><!--pnid:iylXBknJvqUWFLyLIuQoA8-->供给稳定性 <span data-page-node-id="LZKbkRyHV3cLC6InH63KER" class="val" id="v-f5"><!--pnid:izRyqsrPAXeiX3ulZvc0Hd-->80</span></label>
+        <div data-page-node-id="0jsR6qTlS0IcMhRBx1ClJF" class="hint"><!--pnid:OFj9c7QFRgQ695ZQwAUMCk-->工厂产能、品控稳定性、补货周期——爆了能不能接得住？</div>
+        <input data-page-node-id="SWK8NCPcz8AEQiwpgR2K9d" id="f5" max="100" min="0" oninput="recalc1()" type="range" value="80"></div>
+      <div data-page-node-id="nqFTtXpNmOTSf6QXZVMMYy" class="field"><label data-page-node-id="pwL6rii4m5fkbgkATToN0v"><!--pnid:kP35FCFJlv79OpUTOCPHW1-->履约确定性 <span data-page-node-id="DDUOYgZPO9BCQa7sVdbXmY" class="val" id="v-f6"><!--pnid:uIbNzdWOSaIqUMSRSZ20m3-->75</span></label>
+        <div data-page-node-id="a9SQkSlzAan0jPmWCB52L6" class="hint"><!--pnid:GIFIqUGlARKqpsFpbK6YD9-->体积重量是否友好、退货率风险、是否适合海外仓配。</div>
+        <input data-page-node-id="KLzlrDIP5H9G2fDrS8ltWW" id="f6" max="100" min="0" oninput="recalc1()" type="range" value="75"></div>
+    </div>
+    <div data-page-node-id="D3SsTwrJtwmdI9T2j3137v">
+      <div data-page-node-id="ufwgsDJIqADsbLAqVL34aL" class="score-hero">
+        <div data-page-node-id="ddPxadcsHXGB0MRwhaG2qT" class="score-num"><span data-page-node-id="3f0X8xp6vxSH4ShYbSfGZw" id="prob"><!--pnid:WGGRZxmF26G370JqU5RFNj-->0</span><small data-page-node-id="OqtQOmijtQJj0DqzM0Ec9N"><!--pnid:Uk9Km5JIIoIF1ZmoJ01xGD--> %</small></div>
+        <div data-page-node-id="wSdBbZA8HAUQB07qrqb21t"><span data-page-node-id="3Hs3kz9GNleLxvw2MIm03C" class="grade" id="grade"><!--pnid:ODxjukHqL5nZx5ymsUVLph-->—</span></div>
+        <div data-page-node-id="l0hPbeoW6bRmEolYTKBHBi" class="grade-desc" id="gradeDesc"></div>
+      </div>
+      <div data-page-node-id="egEIYschgY6gL1MiJeyz7D" class="radar-wrap"><svg data-page-node-id="dTzVhHSHEkEWrgtVdqtx7C" height="240" id="radar" viewBox="0 0 290 240" width="290"></svg></div>
+      <div data-page-node-id="zyf7tMVa5SWmlhwhCJaXkV" class="factor-bars" id="factorBars"></div>
+      <div data-page-node-id="SMSknKssUjAh1Zre03pf5G" class="advice" id="advice1"></div>
+      <div data-page-node-id="V8JEvkoTBFK44uc6Qb5Mij" style="margin-top:14px"><button data-page-node-id="8aOwYkBdjDKOfm8fjsgVu3" class="btn ghost" onclick="makeReport()"><!--pnid:hfTx6Ppr0zlFxxIpBBKDUJ-->生成决策报告（可复制）</button></div>
+      <textarea data-page-node-id="fE6uvFF9osZ4X4darPPCr0" class="report-box" id="reportBox" placeholder="点击上方按钮生成一份可粘贴给团队/合伙人的决策摘要…" readonly></textarea>
+      <div data-page-node-id="4SlB4gUWzVW5laTBh5TPe4" class="copy-tip" id="copyTip"><!--pnid:KdpMuq3m0lJKEvg2qOS2Mi-->✓ 报告已生成，全选复制即可</div>
+    </div>
+  </div>
+</section>
+
+<!--pnid:UVSKJHFI7wYuHhsrL9zoVT--><!-- ============ Tab 2 动态定价 ============ -->
+<section data-page-node-id="2DLgBncLrG6r2LC5sBC2n3" class="panel" id="t2">
+  <div data-page-node-id="Kt4yeeg8m7osk0TZNCZIS9" class="grid">
+    <div data-page-node-id="N8Za5aQmok5Fm7MMKB7fLF">
+      <h3 data-page-node-id="2pazoKal6djCEMpohznfvn" class="sec"><!--pnid:HD2fmvPGJAGAQLSkde4lKN-->成本与目标</h3>
+      <div data-page-node-id="DBXE0snj4CqOnKYhSio6Xf" class="two-col">
+        <div data-page-node-id="9ebFtUVBObF5uWtgGWX0aU" class="field"><label data-page-node-id="OGjJjta25m4MO6fZhoIWTi"><!--pnid:xJ0O1P9EYzTb2Kzx7Mr3h5-->出厂成本（元/件）</label><input data-page-node-id="hRyIRLdR1HZEZzSLXEMFt8" id="c_cost" min="0.1" oninput="recalc2()" step="0.5" type="number" value="25"></div>
+        <div data-page-node-id="cMxb6Bp0rf2WnJU3BoZJZp" class="field"><label data-page-node-id="EIp14nyxZxc4gSrT410Vm8"><!--pnid:VlUoGoPBUANTrIBJgCmxEV-->头程物流（元/件）</label><input data-page-node-id="FCciRFTZUBwYZguidgLYht" id="c_ship" min="0" oninput="recalc2()" step="0.5" type="number" value="8"></div>
+        <div data-page-node-id="1WL8EmHKtlWOcVsPqzp5F4" class="field"><label data-page-node-id="Wys6rP0qgw6NpQTjRwHII4"><!--pnid:EsQPIeHebufwu2f5WmGmHA-->平台佣金 + 尾程（%）</label><input data-page-node-id="wqN9JvigGkCeiLzYUOz03S" id="c_fee" max="60" min="0" oninput="recalc2()" step="1" type="number" value="22"></div>
+        <div data-page-node-id="OZ5Adk9djQUo8aagSXBHPK" class="field"><label data-page-node-id="2hyaeXuXJfXMYYwtQnPZjC"><!--pnid:LkoVDiKkKHfAzOAoqzN3st-->目标毛利率（%）</label><input data-page-node-id="c9GNKztQ6D2ZdBfAkWmG9i" id="c_margin" max="70" min="5" oninput="recalc2()" step="1" type="number" value="30"></div>
+      </div>
+      <h3 data-page-node-id="zZ2qKTekSagnCvYgr39tQB" class="sec" style="margin-top:20px"><!--pnid:uQuFbYkjvNDQNosTaOH7VH-->竞对价格带（美元，零售）</h3>
+      <div data-page-node-id="7komztoGtkNSAD7nu0Kvu7" class="two-col">
+        <div data-page-node-id="H0KxnAlQ46vZq3QwhjfEt8" class="field"><label data-page-node-id="E87sAYabBz8bSvhDw8zjXQ"><!--pnid:WGK46pEkFzwJrTJ9F55sGw-->带内最低价 $</label><input data-page-node-id="zMqGfa1xUlImgf9WuWya7E" id="c_lo" min="0.1" oninput="recalc2()" step="0.1" type="number" value="12.9"></div>
+        <div data-page-node-id="jaFND75tKLKHJUTVT2rNVP" class="field"><label data-page-node-id="UiezsXW49t3PTxJcGBXlVH"><!--pnid:ivyEpQI0rdpgK2kTR3QwUb-->带内最高价 $</label><input data-page-node-id="rLT7Kd6b8W82fVOFyFc8I5" id="c_hi" min="0.1" oninput="recalc2()" step="0.1" type="number" value="19.9"></div>
+      </div>
+      <div data-page-node-id="1lVPPPyLG013w8TTkTW7ll" class="field"><label data-page-node-id="32elMCRQQMtwf7OAPI7Iiu"><!--pnid:olujCZ6sfmRAu5E7kmkP1r-->定价策略</label>
+        <select data-page-node-id="icgFpO28KAL92CRUXIOwmg" id="c_mode" onchange="recalc2()">
+          <option data-page-node-id="34M3nCZIeaGiPKC88I7t2y" value="mid"><!--pnid:HGPuuIN0ArrX87Y33eEX7s-->跟随中位 — 稳健份额优先</option>
+          <option data-page-node-id="JQtczKVf6EzA8lzwHMGOJA" selected value="low"><!--pnid:Sw1XwpsEW7Qh38xqZKVcjN-->卡位低位 — 低价抢量（推荐新品）</option>
+          <option data-page-node-id="fCfn12bIe2M4wOZuHjzfiY" value="high"><!--pnid:AoAwWUapuCCATVqBlrelSr-->冲击高位 — 品牌溢价优先</option>
+        </select></div>
+      <h3 data-page-node-id="F30H6EICORZWwU2u9mHAVs" class="sec" style="margin-top:20px"><!--pnid:wCef8FaN7avoKCr33oZPe0-->毫秒级动态响应演示</h3>
+      <div data-page-node-id="bjjddi2JF4sKJ7TsuqY2xb" style="font-size:13px; color:var(--muted); margin-bottom:10px"><!--pnid:rYnuMQBV07rcXEHDvBuuYw-->点击按钮模拟"竞对半夜降价"：引擎按弹性系数实时重算建议价——不是等下周例会，是毫秒级响应。</div>
+      <button data-page-node-id="bZN6apLdSVqsnRZ5y7tI0L" class="btn" id="simBtn" onclick="runSim()"><!--pnid:gRuTbMv5UczCuNmZvypWKh-->▶ 模拟竞对降价 8%</button>
+      <div data-page-node-id="SH2lo4i9Nc88BPe4xlpADj" class="sim-log" id="simLog"><span data-page-node-id="L4Hi4tuj8KnHY83mypDjmG" class="t"><!--pnid:Esqd9N1ZUj5BCpvl8impte-->// 事件日志：等待模拟触发…</span></div>
+    </div>
+    <div data-page-node-id="HWoB7BAROpM6UPMHeD5HEA">
+      <div data-page-node-id="0BF6KscGvArUOkwFawc150" class="score-hero" style="padding-top:6px">
+        <div data-page-node-id="6CwQsBpP9JbdLHe7tRmYtT" style="font-size:13px; color:var(--muted)"><!--pnid:b7MT8DCUAMhlF6950Gj6kv-->引擎建议零售价</div>
+        <div data-page-node-id="xR1monZWAQivbUzWhdl1rz" class="score-num"><!--pnid:Pgkw4AFGHfE3jGVQrAbhOE-->$ <span data-page-node-id="1L9RN8slFxgojEyvbveMvj" id="price"><!--pnid:VKWr8b3mHxzLMeJiLYTrgE-->0.00</span></div>
+        <div data-page-node-id="A4syBA6ENdpWk4VJiUV287" class="grade-desc" id="pricePos"></div>
+      </div>
+      <div data-page-node-id="drcqZd3VWtbnfEL9g400tb" class="kpi-row">
+        <div data-page-node-id="pOctpMcWO8yYmnnSpM6TEV" class="kpi"><div data-page-node-id="rynTYgAHDdd3cIWHUFgzEf" class="k-label"><!--pnid:NeuALldj0gblGLIVruOITe-->到手价折人民币</div><div data-page-node-id="Uag1i1MbxuLCR60LhAlzRO" class="k-value blue" id="k_rmb"><!--pnid:4VI8uK5aVmR0yNKpFOglAY-->—</div><div data-page-node-id="uy9lZRvNy8119WA13bsUHN" class="k-unit"><!--pnid:otLUfk5OpzhRBDBmYAqaUc-->按汇率 7.2 估算</div></div>
+        <div data-page-node-id="8X9XmfWqkUw3jBt65o4iea" class="kpi"><div data-page-node-id="sbkdaaZB3THUMpotAlXmhO" class="k-label"><!--pnid:cTxqI0DdH7gtf0eptmcCOi-->单件毛利</div><div data-page-node-id="f2i6FUuxphov4EI7qd4qj7" class="k-value" id="k_profit"><!--pnid:tGHsd9UGrDaZz5AYir61uB-->—</div><div data-page-node-id="DWu3D9STCWMX0MIfBoTdXl" class="k-unit"><!--pnid:uwaKzKJuEbjaiyZlC9qmne-->元 / 件</div></div>
+        <div data-page-node-id="WDR8fI6ArthSAtdtiJgkhX" class="kpi"><div data-page-node-id="lINhiNlEIHzuiIKBWZ5uGs" class="k-label"><!--pnid:92NdM4EcdYKaKEQ25goC0F-->实际毛利率</div><div data-page-node-id="vfju6gZ2jXUHfc2mwHfFyc" class="k-value" id="k_margin"><!--pnid:v5BbGBk556E8Vettebv62Z-->—</div><div data-page-node-id="13r1V8Zx0ufFtDqweSQZiS" class="k-unit"><!--pnid:JKVfLKcbKQRhMzcJWHrUsm-->扣佣金与物流后</div></div>
+      </div>
+      <div data-page-node-id="hMWeZzUur6sCqW00O0kwTd" class="priceband">
+        <div data-page-node-id="QQdrEGNFCCMps01jLxhO93" class="band-track">
+          <div data-page-node-id="wkYkv3UdeZaMXNcebgnko3" class="band-range"></div>
+          <div data-page-node-id="KN9qDhp4Iepxn12sghLNh1" class="band-fill" id="bandFill"></div>
+          <div data-page-node-id="7fpSKoNsCh5OCP1FdS7SPR" class="band-marker" id="bandMarker"><div data-page-node-id="oUy7Iv88UftMXNunPLQGpB" class="dot"></div><div data-page-node-id="uI8xA2daXZQS8qevo5PuNR" class="mlabel"><!--pnid:ObAEWRYLDy9SEQK9cHctY1-->建议价</div></div>
+          <div data-page-node-id="kmmbCyBf37AsxuvJOdmKT5" class="band-tick" id="tickLo" style="left:0%"><!--pnid:kXgqURaLIDMYKmhNtiSuXJ-->低 $12.9</div>
+          <div data-page-node-id="OvymLamvZjZKuLzGSb84Za" class="band-tick" id="tickHi" style="left:100%"><!--pnid:L2taXdXRzD3m9OakcNmYpI-->高 $19.9</div>
+        </div>
+      </div>
+      <div data-page-node-id="9M0VakISTzGnD3i9kVePqv" class="formula" id="formula"></div>
+      <div data-page-node-id="sDrestcZwoFVWghXAhZUYx" class="advice" id="advice2"></div>
+    </div>
+  </div>
+</section>
+
+<!--pnid:O7DSKJPMagL3KPrGqkVriw--><!-- ============ Tab 3 备货测算 ============ -->
+<section data-page-node-id="2xrOzj3zBsiGroYx9iM8ji" class="panel" id="t3">
+  <div data-page-node-id="hKsr67N73PII5GHr8jXQ4v" class="grid">
+    <div data-page-node-id="oBhcntbTDoFguw57DaDaUX">
+      <h3 data-page-node-id="BQinWCIinHcPB4zPE4WzVe" class="sec"><!--pnid:BwgW1NeMtQAK2oEWeeWyMv-->输入运营参数</h3>
+      <div data-page-node-id="VdOrJyRT9kr2SKdZlC5DLs" class="two-col">
+        <div data-page-node-id="7yhBs6DymidyqNQzsDGliv" class="field"><label data-page-node-id="Vi2GyQGwTnhVyivspmanTe"><!--pnid:6NIxhTLI2bkZiVxiQjfCeG-->预估日均销量（件/天）</label><input data-page-node-id="Ap29Ktqe85y1QwgmOWXrNs" id="s_ads" min="1" oninput="recalc3()" step="1" type="number" value="40"></div>
+        <div data-page-node-id="xJFVJ8RSHen2MijyDI7kDB" class="field"><label data-page-node-id="jt82Xui3pzZo6A1cwKVqAB"><!--pnid:Q8aCkwjpzP8OUS0QsIf45L-->目标安全库存（天）</label><input data-page-node-id="HJwOT2y67KFGdJATHZQBT4" id="s_safe" max="60" min="3" oninput="recalc3()" step="1" type="number" value="15"></div>
+        <div data-page-node-id="roCfd9E5DcNkGGAanZ1NRl" class="field"><label data-page-node-id="rHkQcxQY2U2i6CN25T5FYK"><!--pnid:kgKYMgtoXxvvdt0crDT7b3-->补货生产周期（天）</label><input data-page-node-id="001eu5UhvhXPd3HVRWFFzs" id="s_prod" max="45" min="1" oninput="recalc3()" step="1" type="number" value="7"></div>
+        <div data-page-node-id="h2Znosr1SsS5K99Vk6r6hK" class="field"><label data-page-node-id="hltZVxQs0h7QKjhHBBGcVa"><!--pnid:s1dcjj6DvhvmO5lXVt08Ix-->头程物流时效（天）</label>
+          <select data-page-node-id="3OoBF4A8Jpld3KgYnAryQv" id="s_trans" onchange="recalc3()">
+            <option data-page-node-id="qA9g9WXBvd5IUg868hECl0" value="30"><!--pnid:6W3lhJNxvh9LpANIUYWM1v-->海运整柜 ~30 天</option>
+            <option data-page-node-id="FMCyZJTGrssfXuQKNWmPbf" value="18"><!--pnid:F4sNtG5JHPCuRSP9SCln4B-->海运散货 ~18 天</option>
+            <option data-page-node-id="s9KYX9OHXoblDZPIfI51Vf" selected value="12"><!--pnid:5NxsCDM9J9C7hRLCDNzyn4-->海铁/卡航 ~12 天</option>
+            <option data-page-node-id="xNX1Fi2DjyZROGItRPqkBU" value="7"><!--pnid:pYpDHX5ggB7WDpr1nXRRdf-->空运 ~7 天</option>
+          </select></div>
+        <div data-page-node-id="z6UIazxMu9x6X9WuFqbSEj" class="field"><label data-page-node-id="UmKT5GO2lJ6XTlqLR8PPON"><!--pnid:agJyP21BFSZkCINUfskib9-->海外仓现有库存（件）</label><input data-page-node-id="4kz4OR7E4MwgKvIDNmWGj1" id="s_stock" min="0" oninput="recalc3()" step="10" type="number" value="600"></div>
+        <div data-page-node-id="oZ8w3QqkWQsajHrrSPwe3O" class="field"><label data-page-node-id="zAB1St7wXX1Si9DDuIS3v5"><!--pnid:NDnUHZZ5mYb95lKy0SBNUa-->在途库存（件）</label><input data-page-node-id="svwV9niPEb9GWddEZlKCGr" id="s_pipe" min="0" oninput="recalc3()" step="10" type="number" value="800"></div>
+      </div>
+      <div data-page-node-id="2zWFaUH617kgytpgrH3dlU" class="advice" id="advice3" style="margin-top:22px"></div>
+    </div>
+    <div data-page-node-id="LJAKSFdaCBC9GXxSrbs3bY">
+      <div data-page-node-id="CLWjtYb8LyXGaBRHZw3dZI" class="score-hero" style="padding-top:6px">
+        <div data-page-node-id="IaCzpVNRFW8qMIbzyD4cEx" style="font-size:13px; color:var(--muted)"><!--pnid:LQ15RYXHLc6ILkDaWCvBJM-->本批建议补货量</div>
+        <div data-page-node-id="dt1GDq7g3G2f2nV2DZGZEb" class="score-num"><span data-page-node-id="3BbcsWA9kKfZwobcPdlQIy" id="reorder"><!--pnid:bnOsHmoeRf3dZygKwYGMyf-->0</span><small data-page-node-id="mx2fikXpn1VWXnJIn1yCzS"><!--pnid:iHyTH2lvTchhmUZPdSxXdT--> 件</small></div>
+        <div data-page-node-id="bWsNP6iBtfKowvaCSorS6w" class="grade-desc" id="reorderNote"></div>
+      </div>
+      <div data-page-node-id="nKJLIYs3NBeGg2AD2F2OzT" class="kpi-row">
+        <div data-page-node-id="9igy93fTaxe95N3KDOivZk" class="kpi"><div data-page-node-id="AidlxD7VGbhOIRddQeF11Q" class="k-label"><!--pnid:aHvsyX5NMRwybTFYZQSFJJ-->可售覆盖天数</div><div data-page-node-id="Xc2vHUyEghQoEwmWZxfNKq" class="k-value blue" id="k_cover"><!--pnid:LkA8dOJoGxbYRfPtKXMJ7U-->—</div><div data-page-node-id="jPpahplex8JFEEdbPGc8ev" class="k-unit"><!--pnid:vx7us9RnZXca25ggYP65ZI-->现有+在途 ÷ 日销</div></div>
+        <div data-page-node-id="it9YsSiVHy63gcsX7mFz09" class="kpi"><div data-page-node-id="6VnOswnDJKhixtKA4jiaoP" class="k-label"><!--pnid:5pkkTT1c7RI0QmMpEklsjM-->断货风险日</div><div data-page-node-id="bqcueYjPHhWCcJGIQ0bBcM" class="k-value" id="k_stockout"><!--pnid:Gn0bRD6rYHE1R33JpBng85-->—</div><div data-page-node-id="AZoTLI0F1brJ1VjNaNwi9T" class="k-unit"><!--pnid:NpZnQK5Olh4IxPj2yM0oWW-->预计库存耗尽日</div></div>
+        <div data-page-node-id="s3EU2l3xJxo6CFQTvklB5R" class="kpi"><div data-page-node-id="Mf4Tq6U1hXjCM1jZUiPPIX" class="k-label"><!--pnid:8tcKc94jsSrcwmNyNLypgh-->建议下单日</div><div data-page-node-id="Eam7RB7hiDMI7aqmP6M0bD" class="k-value blue" id="k_orderdate"><!--pnid:EjLIu3nb96qZJw2SDLOt4D-->—</div><div data-page-node-id="ZekcE45hDDacj6K6tRfv3Q" class="k-unit"><!--pnid:MRluJVc0Yo8ZbgfbJrG6Q2-->倒推生产+头程</div></div>
+      </div>
+      <div data-page-node-id="WwrE96X3TFjmv8rM1BOrgm" class="formula" id="formula3"></div>
+      <div data-page-node-id="u9pq1hwiwXwXXj5qZHsTnd" class="advice" style="background:#FFF7E6; border-left-color:var(--warn)">
+        <b data-page-node-id="bgBm9P3sYhFDU5C72pNNWl"><!--pnid:ux3txI1ROH8gYqpuMJd6yj-->为什么不让工厂"赌一批大的"？</b>
+        <ul data-page-node-id="UM14D2ps1550aN60Z7hUkd">
+          <li data-page-node-id="Ojx5hVa94G1gixFkYVKZjk"><!--pnid:NTt8n0vQl4hEqMev1L0bbp-->全柜压注 = 把现金流押在一次判断上——这正是"决策盲区"断点里最贵的错误。</li>
+          <li data-page-node-id="Uvk3EHnumzAPfo36kp8pz1"><!--pnid:kgaUcsn6cAfWzC2NNXV12w-->正确姿势：小批量 + 数据回传 + 快速翻单，让SellerPilot.ai 用销量数据告诉你下一批的量。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--pnid:Zey7Tt6N4f5brFAGDNQw4c--><!-- ============ Tab 4 极简验证 ============ -->
+<section data-page-node-id="J0Zyoi74zAQsiYL71xRy3U" class="panel" id="t4">
+  <div data-page-node-id="eOXseJ8ZgnYZAuFCWr9f45" class="grid">
+    <div data-page-node-id="9MWnRIO1nYJcDZm3wKXO1z">
+      <h3 data-page-node-id="7Y8mqWPBqDzUsX6FphgLdX" class="sec"><!--pnid:c8Tog9sRmpUhLuet83P9ad-->输入产品与验证计划</h3>
+      <div data-page-node-id="lmEDy6P5KPj3qz8vQ3e88W" class="two-col">
+        <div data-page-node-id="n7VX0iLpvine9cpuxUufaT" class="field"><label data-page-node-id="WI3EcM3937Pc2kUMM1LwSx"><!--pnid:X7wLL2WtpZn3f0h8CIvGQU-->出厂成本（元/件）</label><input data-page-node-id="I3oDQRjoxdpqeCyXpSmCFa" id="v_cost" min="0.5" oninput="recalc4()" step="0.5" type="number" value="25"></div>
+        <div data-page-node-id="bysHHTyYgMlGrLzzgxpmCw" class="field"><label data-page-node-id="qPDCFYYHAr6BtcnEGXUiOb"><!--pnid:P5yW5XkyqPkKi9YOk1n4LE-->头程物流（元/件）</label><input data-page-node-id="VToCqNuko2o3skWoJbLhox" id="v_ship" min="0" oninput="recalc4()" step="0.5" type="number" value="8"></div>
+        <div data-page-node-id="X9WYCZDTcnYswu8hqESxBi" class="field"><label data-page-node-id="r2PslUqjY29eDdH76yiokf"><!--pnid:RwKd5wA6Dzhihkkgpt9r8L-->首批验证数量（件）</label><input data-page-node-id="rv8hKqkb8GeiXeO8MyiFdJ" id="v_qty" min="10" oninput="recalc4()" step="10" type="number" value="60"></div>
+        <div data-page-node-id="Zoi8s9NGGg4ywTcofDguOo" class="field"><label data-page-node-id="DsWfTahJM6ztCmmSWrYrYC"><!--pnid:Q6Ko2E8K2lacwTz3GaqLm6-->样品与拍测预算（元）</label><input data-page-node-id="6313KcnBLmvNffTxylTKfV" id="v_sample" min="0" oninput="recalc4()" step="50" type="number" value="400"></div>
+      </div>
+      <div data-page-node-id="V3KZ8aXKUhyVOvAMkmcnqe" class="field"><label data-page-node-id="e4mxEbvYbFFEz6Ua3DMGSI"><!--pnid:lsDMDtqYBRsJ3xfF3T2REi-->验证渠道</label>
+        <select data-page-node-id="sCKhEC1NEP7qwpflC4sl9Z" id="v_channel" onchange="recalc4()">
+          <option data-page-node-id="FO4Ur36bzQVYyvvRuh6EXt" value="0.05"><!--pnid:Yxw8yYflmVZh7nBlnF4Jm1-->达人寄样置换（成本≈运费，转化按 5%）</option>
+          <option data-page-node-id="XQLnSg2YuFtLP6K0zHzbDH" selected value="0.10"><!--pnid:VtGdP9Qsu1Le7YVjKHuccM-->小额付费投流（点击成本适中，转化按 10%）</option>
+          <option data-page-node-id="hhLjWZeRmUKOyfhoi1UPQQ" value="0.18"><!--pnid:sfVm1ZMPJk0VhP7isXlBoL-->展厅 + 直播双引擎（线下转化按 18%）</option>
+        </select></div>
+      <div data-page-node-id="S0J2vC8kcz6r4IcKDFJhXM" class="advice">
+        <b data-page-node-id="7u7o8F86CNsy1youNRi7v2"><!--pnid:8jv6U7xSyF3WG69942KTQC-->2000 元极简验证模型 — 方法论资产</b>
+        <ul data-page-node-id="4RXkOSsS9oYVI6QUepoVqm">
+          <li data-page-node-id="yLuZt0wAWuNYM9EGs6jubL"><!--pnid:Qvr70BJxXBKwloOW9dbF0Y-->目标：用<b data-page-node-id="Aq2ppQTVQQhnDOuoN5wiA8"><!--pnid:pRqRehJWV4pYGyjuhcbQGH-->最低成本</b><!--pnid:p30tLUI32i3g2toU2Otuo9-->完成一次真实的"产品 × 市场"匹配测试，避免百万级全柜试错。</li>
+          <li data-page-node-id="TtfA64wRunXZzZjQeUBc2z"><!--pnid:EnbTYpjZ0HCGpqfte4uvDu-->通过阈值 = 首批 <b data-page-node-id="RZ73VtvUdMWVtqXFRJG60S"><!--pnid:0wSayG7ynxQzbJGEnXVcT5-->60%</b><!--pnid:qGL4vQyYWYqbqCHBYBbZ7L--> 售罄且毛利为正 → 翻单放大；未达标 → 复盘因子、换打法或放弃。</li>
+        </ul>
+      </div>
+    </div>
+    <div data-page-node-id="2nRhyliz0FLMMRHX2HzxB5">
+      <div data-page-node-id="aHjMWvYXe57xxB2HxPgPQs" class="score-hero" style="padding-top:6px">
+        <div data-page-node-id="WOqkjB9vC05vHjlVIlvFf5" style="font-size:13px; color:var(--muted)"><!--pnid:PkxKu5eSP83A3R4Fybp60R-->本轮验证总预算</div>
+        <div data-page-node-id="HGH4vhSh77XU2PtyRjU0M9" class="score-num"><!--pnid:GiyadfIcXMCPPTsfFMOalK-->¥ <span data-page-node-id="UKoatyM75k0QvjwViwajU8" id="v_total"><!--pnid:2KN1J8N6LrmUdr9inOms2M-->0</span></div>
+        <div data-page-node-id="vReC3ZSYLLmy8HNvlysKmX" class="grade-desc" id="v_budgetNote"></div>
+      </div>
+      <div data-page-node-id="vg6VHjplNvVpQlOmEv9fwF" class="kpi-row">
+        <div data-page-node-id="uusyOFUl3FDyGjVCNHoVqb" class="kpi"><div data-page-node-id="lC2UzlUT1hrLQe5rzDST6S" class="k-label"><!--pnid:0QQtauA3DRyzzCq6rceXku-->货值成本</div><div data-page-node-id="VGYMfZkykE9H9Fqd3XldAN" class="k-value" id="v_goods"><!--pnid:FvxyfPKYdnPGJHRnNvlm8F-->—</div><div data-page-node-id="WYv0WTabw7GboiZrdWN0Ku" class="k-unit"><!--pnid:YjC4k2SrCHJUqGTOvTDVmi-->元</div></div>
+        <div data-page-node-id="jrqbYLV3Zqwj9WwoYLO94i" class="kpi"><div data-page-node-id="TrrzCaz6lCJ5brLBdrbmmI" class="k-label"><!--pnid:vadOw0oeK1aafqrW5OhB1K-->头程物流</div><div data-page-node-id="724JE3FRm2nqmLCEUGbKKI" class="k-value" id="v_freight"><!--pnid:bdybFU0KkFybBj1Wp1Uf9v-->—</div><div data-page-node-id="22seb2FHHzSEFJoh4OC8J1" class="k-unit"><!--pnid:GfBpFwkK8dDvagU6SADSDb-->元</div></div>
+        <div data-page-node-id="lgVwonLXCvW24Zf89UJjNU" class="kpi"><div data-page-node-id="NOGLaBORAhpm1NpmaKdWek" class="k-label"><!--pnid:IN5VON4jDYVVODCXZB1NTl-->拍测+样品</div><div data-page-node-id="mBDVVjxE68OFCAvqYN0UGA" class="k-value" id="v_samp"><!--pnid:9q8fbfjm8xvEhbISS8QKc3-->—</div><div data-page-node-id="YW9PafT5rkffWAkXzkPpM0" class="k-unit"><!--pnid:m5aBZTEZ6BfnMGF6XKtWuu-->元</div></div>
+      </div>
+      <div data-page-node-id="xjOkUuHQ4BddmLTXJ5H2Rq" class="kpi-row">
+        <div data-page-node-id="rPGOayGLAjUtfSx87AsyZT" class="kpi"><div data-page-node-id="6NEecldrchk5Hy3Qmdz3Cp" class="k-label"><!--pnid:rP3fQuEKfsIlOqxlBefIdc-->预计售出</div><div data-page-node-id="F9QRs27lqPHqF1pGlRrDZD" class="k-value blue" id="v_sold"><!--pnid:GCoiwJAncLnMegXDS8M6MJ-->—</div><div data-page-node-id="NHm3F6csDs3UjjFTubVctp" class="k-unit"><!--pnid:6JZ8JNjetyFjAInQpPQLhD-->件（按转化率）</div></div>
+        <div data-page-node-id="F3dmJQBOULsWcs3THOQnO7" class="kpi"><div data-page-node-id="xthAPqkAsKbi0VwIxMBSpC" class="k-label"><!--pnid:SlYJLgY1I9tQw3qDMMgdXI-->预计回款</div><div data-page-node-id="wqWN6N9UmkRMYFSTExd6v0" class="k-value blue" id="v_rev"><!--pnid:hbEl0LbQSUPvN2EgzH5459-->—</div><div data-page-node-id="HJ5Vpd3VYW0VBqOHdeVqZ9" class="k-unit"><!--pnid:WQicu3Q0I0s5tD5Q4YBHP9-->元</div></div>
+        <div data-page-node-id="U5Vj5cc0gkft5JYrAE3Zl3" class="kpi"><div data-page-node-id="J9YdZ4G1JSJuXB6AGuOQU4" class="k-label"><!--pnid:9ecfk5JlgAc3kePXLtYH7J-->最坏损失</div><div data-page-node-id="tJ7gXVz4d3AJiLVHsjz6ty" class="k-value" id="v_loss"><!--pnid:JgC1xo7tLTDRpnFnm7TI4H-->—</div><div data-page-node-id="cc3GUAsUZhIiv0Ab9x9lhP" class="k-unit"><!--pnid:Hm65iwmhGShEBdZgwS946i-->全部滞销时</div></div>
+      </div>
+      <div data-page-node-id="24lmdFZPsKrOb9X8U3IPot" class="formula" id="formula4"></div>
+      <div data-page-node-id="DYrlXD7Dq97U6Ad86dyywI" class="advice" id="advice4"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer data-page-node-id="Uns7gxXCv1knnExNAag4p2">
+  <b data-page-node-id="svcLuemkj6w73NJVQITiLH"><!--pnid:rU9dX5a0smiydJ07dXq8rg-->SellerPilot.ai</b><!--pnid:hKxOL2H1iFNMumous4Yevb--> — Marguerite &amp; Asbury 自研跨境电商量化决策引擎 · 本 Demo 为交互演示版，评分与建议为模型示意，实际决策请结合最新市场数据<br data-page-node-id="ADc0lsMREkmiW1KD6d8xGl"><!--pnid:lxDw8KediKxBjCMKvrgL2A-->
+  商务合作：cofounder@margueriteasbury.com · 全球流通架构师：让中国制造以更高效率、更低成本抵达全球消费者
+</footer>
+
+<script data-page-node-id="bBgLo44naBDpIJjOSIWZjl" data-pnid-children="oOBjX9oNUqEnX29G67hse3">
+"use strict";
+const $ = id => document.getElementById(id);
+const WEIGHTS = [
+  {k:'f1', name:'需求热度', w:0.30},
+  {k:'f2', name:'价格优势', w:0.20},
+  {k:'f3', name:'竞争强度', w:0.15, invert:true},
+  {k:'f4', name:'内容适配', w:0.15},
+  {k:'f5', name:'供给稳定', w:0.12},
+  {k:'f6', name:'履约确定', w:0.08},
+];
+const FX = 7.2; // 汇率
+
+function showTab(id, btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  $(id).classList.add('active'); btn.classList.add('active');
+}
+
+/* ---------- Tab1 爆品概率 ---------- */
+function factorScore(id, invert){
+  const raw = +$(id).value;
+  return invert ? 100 - raw : raw;
+}
+function recalc1(){
+  let weighted = 0, rows = [], minItem = null;
+  WEIGHTS.forEach(f => {
+    const s = factorScore(f.k, f.invert);
+    weighted += s * f.w;
+    rows.push({...f, score:s});
+    if(!minItem || s < minItem.score) minItem = {...f, score:s};
+  });
+  const prob = Math.min(95, Math.round(weighted * 0.95));
+  $('prob').textContent = prob;
+  $('v-f1').textContent = $('f1').value; $('v-f2').textContent = $('f2').value;
+  $('v-f3').textContent = $('f3').value; $('v-f4').textContent = $('f4').value;
+  $('v-f5').textContent = $('f5').value; $('v-f6').textContent = $('f6').value;
+  let grade, gcolor, desc;
+  if(prob >= 80){ grade='S · 全力投入'; gcolor='var(--good)'; desc='高概率爆品：建议直接进入翻单放大流程，同步锁产能。'; }
+  else if(prob >= 65){ grade='A · 建议验证'; gcolor='var(--good)'; desc='潜力良好：走 2000 元极简验证，用真实销量确认判断。'; }
+  else if(prob >= 45){ grade='B · 先补短板'; gcolor='var(--warn)'; desc='条件一般：优先改善低分因子后再验证。'; }
+  else if(prob >= 30){ grade='C · 谨慎观望'; gcolor='#EF6C00'; desc='机会偏弱：除非能显著改变低分因子，否则不建议投入。'; }
+  else { grade='D · 建议放弃'; gcolor='var(--bad)'; desc='多因子低于及格线：换品比优化更省成本。'; }
+  const g = $('grade'); g.textContent = grade; g.style.background = gcolor;
+  $('gradeDesc').textContent = desc;
+  // 因子条
+  $('factorBars').innerHTML = rows.map(r => {
+    const c = r.score >= 65 ? 'var(--good)' : r.score >= 45 ? 'var(--warn)' : 'var(--bad)';
+    return `<div class="factor-row"><span class="fname">${r.name}</span>
+      <span class="fbar"><i style="width:${r.score}%;background:${c}"></i></span>
+      <span class="fval">${r.score}</span></div>`;
+  }).join('');
+  drawRadar(rows);
+  // 建议
+  let tips = [];
+  if(minItem){
+    const m = {
+      '需求热度':'先用关键词工具复核搜索趋势，或换到上升细分类目',
+      '价格优势':'重新核算到岸成本，或与工厂谈阶梯价/简化包装降本',
+      '竞争强度':'找差异化卖点（组合装/场景细分），避开正面价格战',
+      '内容适配':'设计演示脚本：使用前后对比、场景短片，提升直播转化',
+      '供给稳定':'与工厂确认产能排期与品控标准，约定翻单交期',
+      '履约确定':'优化包装体积、评估海外仓备货结构与退货风险'
+    }[minItem.name];
+    tips.push(`当前最短板是「${minItem.name}」（${minItem.score} 分，权重 ${Math.round(minItem.w*100)}%）——${m}。`);
+  }
+  if(prob >= 65) tips.push('下一步：用 Tab④ 的 2000 元极简验证跑真实数据，通过阈值后翻单。');
+  else tips.push('调整左侧滑块，观察概率与短板如何变化——这就是"调参数"的决策方式。');
+  $('advice1').innerHTML = '<b>引擎建议</b><ul>' + tips.map(t=>`<li>${t}</li>`).join('') + '</ul>';
+  window._t1 = {prob, rows, minItem};
+}
+function drawRadar(rows){
+  const cx=145, cy=125, R=88, n=rows.length;
+  const pt = (i, r) => {
+    const a = -Math.PI/2 + i*2*Math.PI/n;
+    return [cx + r*Math.cos(a), cy + r*Math.sin(a)];
+  };
+  let grid='';
+  [0.33,0.66,1].forEach(k=>{
+    const pts = rows.map((_,i)=>pt(i,R*k).map(v=>v.toFixed(1)).join(',')).join(' ');
+    grid += `<polygon points="${pts}" fill="none" stroke="#E3E1DA" stroke-width="1"/>`;
+  });
+  rows.forEach((_,i)=>{ const [x,y]=pt(i,R); grid += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#E3E1DA" stroke-width="1"/>`; });
+  const dpts = rows.map((r,i)=>pt(i, R*r.score/100).map(v=>v.toFixed(1)).join(',')).join(' ');
+  const labels = rows.map((r,i)=>{ const [x,y]=pt(i,R+22); 
+    return `<text x="${x}" y="${y}" font-size="10.5" fill="#6E6D66" text-anchor="middle" dominant-baseline="middle">${r.name}</text>`; }).join('');
+  $('radar').innerHTML = grid +
+    `<polygon points="${dpts}" fill="rgba(21,101,192,0.25)" stroke="#1565C0" stroke-width="2"/>` +
+    rows.map((r,i)=>{ const [x,y]=pt(i,R*r.score/100); return `<circle cx="${x}" cy="${y}" r="3" fill="#1565C0"/>`; }).join('') +
+    labels;
+}
+function makeReport(){
+  const t = window._t1; if(!t) return;
+  const lines = [
+    `【SellerPilot.ai 爆品概率决策摘要】`,
+    `综合爆品概率：${t.prob}%`,
+    `因子得分：` + t.rows.map(r=>`${r.name} ${r.score}`).join(' / '),
+    t.minItem ? `最短板：${t.minItem.name}（${t.minItem.score} 分）` : '',
+    `建议：${$('grade').textContent} — ${$('gradeDesc').textContent}`,
+    `— 由 SellerPilot.ai 商户端 Demo 生成`,
+  ].filter(Boolean);
+  $('reportBox').value = lines.join('\n');
+  $('copyTip').style.visibility = 'visible';
+  $('reportBox').select();
+}
+
+/* ---------- Tab2 动态定价 ---------- */
+function priceInputs(){
+  return {
+    cost:+$('c_cost').value||0, ship:+$('c_ship').value||0,
+    fee:(+$('c_fee').value||0)/100, margin:(+$c_margin().value||0)/100,
+    lo:+$('c_lo').value||1, hi:+$('c_hi').value||1, mode:$('c_mode').value
+  };
+}
+function $c_margin(){ return $('c_margin'); }
+function suggestPrice(p){
+  // 保底价：覆盖成本+佣金+目标毛利（人民币转美元）
+  const floorUSD = (p.cost + p.ship) / (1 - p.fee - p.margin) / FX;
+  const mid = (p.lo + p.hi) / 2;
+  let target = p.mode === 'low' ? p.lo + (mid - p.lo) * 0.35
+             : p.mode === 'high' ? mid + (p.hi - mid) * 0.6
+             : mid;
+  // 建议价 = max(保底价, 策略目标价)，再向带内收敛
+  return {floorUSD, target: Math.max(floorUSD, Math.min(target, p.hi * 1.15))};
+}
+function recalc2(){
+  const p = priceInputs(), s = suggestPrice(p), price = s.target;
+  $('price').textContent = price.toFixed(2);
+  const rmb = price * FX;
+  const profit = rmb - (p.cost + p.ship) - rmb * p.fee;
+  const margin = rmb > 0 ? profit / rmb : 0;
+  $('k_rmb').textContent = '¥' + rmb.toFixed(1);
+  $('k_profit').textContent = '¥' + profit.toFixed(1);
+  $('k_margin').textContent = (margin*100).toFixed(1) + '%';
+  $('k_margin').style.color = margin > 0 ? 'var(--ink)' : 'var(--bad)';
+  // 价格带定位
+  const span = Math.max(p.hi - p.lo, 0.01);
+  const clamp = v => Math.max(0, Math.min(100, (v - p.lo) / span * 100));
+  $('bandMarker').style.left = clamp(price) + '%';
+  $('bandFill').style.left = '0%'; $('bandFill').style.width = clamp(price) + '%';
+  $('tickLo').textContent = '低 $' + p.lo.toFixed(1);
+  $('tickHi').textContent = '高 $' + p.hi.toFixed(1);
+  let pos = price < p.lo ? '低于竞对带 — 抢量模式，注意利润红线'
+          : price > p.hi ? '高于竞对带 — 溢价模式，需要内容与信任支撑'
+          : '落在竞对带内 — ' + (p.mode==='low' ? '卡位低位，建议配达人内容快速起量' : p.mode==='high' ? '冲击高位，建议展厅背书+品牌故事' : '跟随中位，稳份额');
+  $('pricePos').textContent = pos;
+  $('formula').innerHTML = `保底价 = (出厂 ${p.cost} + 头程 ${p.ship}) ÷ (1 − 佣金 ${Math.round(p.fee*100)}% − 目标毛利 ${Math.round(p.margin*100)}%) ÷ ${FX} = <b>$${s.floorUSD.toFixed(2)}</b><br>建议价 = max(保底价, 策略目标价) = <b>$${price.toFixed(2)}</b> —— 佣金/物流/竞对任何一项变动，价格毫秒级重算`;
+  let adv;
+  if(margin < 0.08) adv = '⚠ 毛利接近红线：建议与工厂谈降本，或改走低佣渠道；不要硬扛广告费。';
+  else if(price < s.floorUSD + 0.3) adv = '策略价贴近保底价：当前成本结构下利润空间有限，适合清货不适合主推。';
+  else adv = `利润结构健康。新品期建议把增量毛利投到达人内容上——用内容流量替代部分付费投流。`;
+  $('advice2').innerHTML = '<b>引擎建议</b><br>' + adv;
+  window._t2 = {p, price};
+}
+let simTimer = null;
+function runSim(){
+  const btn = $('simBtn'); btn.disabled = true;
+  const {p, price} = window._t2 || {};
+  if(!p){ btn.disabled = false; return; }
+  const log = $('simLog'); log.innerHTML = '';
+  const drop = 0.08;
+  let newLo = p.lo * (1 - drop), newHi = p.hi * (1 - drop);
+  const span = Math.max(p.hi - p.lo, 0.01);
+  const clamp = v => Math.max(0, Math.min(100, (v - p.lo) / span * 100));
+  const clampNew = v => Math.max(0, Math.min(100, (v - newLo) / Math.max(newHi-newLo,0.01) * 100));
+  const steps = 20; let i = 0;
+  const oldPrice = price;
+  const floorUSD = (p.cost + p.ship) / (1 - p.fee - p.margin) / FX;
+  const midNew = (newLo + newHi) / 2;
+  let targetNew = p.mode === 'low' ? newLo + (midNew - newLo) * 0.35
+                : p.mode === 'high' ? midNew + (newHi - midNew) * 0.6 : midNew;
+  targetNew = Math.max(floorUSD * 0.97, Math.min(targetNew, newHi * 1.15));
+  simTimer = setInterval(() => {
+    i++;
+    const cur = oldPrice + (targetNew - oldPrice) * i / steps;
+    const posPct = i <= 10 ? clampNew(cur) : clampNew(cur);
+    $('bandMarker').style.left = posPct + '%';
+    $('price').textContent = cur.toFixed(2);
+    if(i % 4 === 0){
+      const line = document.createElement('div');
+      line.innerHTML = `<span class="t">[${String(i*25).padStart(3,'0')}ms]</span> 竞对带下移 → 重算 → 建议价 $${cur.toFixed(2)}（保底 $${floorUSD.toFixed(2)}）`;
+      log.appendChild(line); log.scrollTop = log.scrollHeight;
+    }
+    if(i >= steps){
+      clearInterval(simTimer); btn.disabled = false;
+      const line = document.createElement('div');
+      const rmb = targetNew * FX;
+      const profit = rmb - (p.cost + p.ship) - rmb * p.fee;
+      line.innerHTML = `<span class="t">[完成]</span> 新建议价 <b style="color:#FFD54F">$${targetNew.toFixed(2)}</b> · 单件毛利 ¥${profit.toFixed(1)} ${profit < (rmb*p.fee) ? '· 已贴近保底，建议先谈降本' : '· 利润守住，份额保住'}`;
+      log.appendChild(line); log.scrollTop = log.scrollHeight;
+      // 先更新输入为降价后的价格带，再重算，保证刻度与输入同步
+      $('c_lo').value = newLo.toFixed(2); $('c_hi').value = newHi.toFixed(2);
+      recalc2();
+    }
+  }, 50);
+}
+
+/* ---------- Tab3 备货测算 ---------- */
+function recalc3(){
+  const ads = +$('s_ads').value||0, safe = +$('s_safe').value||0,
+        prod = +$('s_prod').value||0, trans = +$('s_trans').value,
+        stock = +$('s_stock').value||0, pipe = +$('s_pipe').value||0;
+  const cycle = prod + trans;                       // 补货周期
+  const cover = (stock + pipe) / Math.max(ads, 1);  // 可售覆盖天数
+  const reorder = Math.max(0, Math.round(ads * (cycle + safe) - stock - pipe));
+  $('reorder').textContent = reorder;
+  const note = reorder === 0
+    ? '库存充足：本批无需补货，把现金留在下一个小批量验证上。'
+    : `按"补货周期 ${cycle} 天 + 安全库存 ${safe} 天"倒推，本批下这么多刚好接上。`;
+  $('reorderNote').textContent = note;
+  $('k_cover').textContent = cover.toFixed(0) + ' 天';
+  const stockoutIn = cover;
+  const orderDeadline = stockoutIn - cycle;
+  const d = new Date(Date.now() + orderDeadline * 864e5);
+  $('k_stockout').textContent = stockoutIn > 365 ? '365+' : stockoutIn.toFixed(0) + ' 天后';
+  $('k_orderdate').textContent = orderDeadline <= 0 ? '立即下单！' : `${d.getMonth()+1}月${d.getDate()}日 前`;
+  $('k_orderdate').style.color = orderDeadline <= 3 ? 'var(--bad)' : 'var(--brand)';
+  $('formula3').innerHTML = `补货量 = 日销 × (生产 ${prod} + 头程 ${trans} + 安全 ${safe}) − 现有 ${stock} − 在途 ${pipe} = <b>${reorder} 件</b><br>覆盖天数 = (现有 + 在途) ÷ 日销 = (${stock}+${pipe}) ÷ ${ads} = <b>${cover.toFixed(0)} 天</b>`;
+  let risk;
+  if(orderDeadline <= 0) risk = '<b>断货风险迫近</b>：现有+在途撑不到下一批到仓——考虑少量空运补口，或直播降速控节奏。';
+  else if(cover > cycle + safe + 30) risk = '库存偏厚：资金占用过高，建议放缓本批下单，优先跑动销数据。';
+  else risk = '节奏健康：按建议量下单即可，翻单时用最新周销量更新日销参数。';
+  $('advice3').innerHTML = '<b>引擎建议</b><br>' + risk;
+}
+
+/* ---------- Tab4 极简验证 ---------- */
+function recalc4(){
+  const cost = +$('v_cost').value||0, ship = +$('v_ship').value||0,
+        qty = +$('v_qty').value||0, samp = +$('v_sample').value||0,
+        conv = +$('v_channel').value;
+  const goods = cost * qty, freight = ship * qty;
+  const total = goods + freight + samp;
+  // 售价取 Tab2 建议价（若可用），否则按 成本×(1+佣金+毛利) 估算
+  let priceUSD;
+  try { priceUSD = window._t2 ? window._t2.price : ((cost+ship)/(1-0.22-0.30)/FX); } catch(e){ priceUSD = (cost+ship)/(1-0.22-0.30)/FX; }
+  const sold = Math.round(qty * conv * 3); // 寄样+投流+内容三轮触达的累计转化
+  const soldCapped = Math.min(sold, qty);
+  const rev = soldCapped * priceUSD * FX * (1 - 0.22);
+  const loss = total - (soldCapped * 0.3) * priceUSD * FX * 0.6; // 最坏：仅三折清仓
+  $('v_total').textContent = Math.round(total).toLocaleString();
+  $('v_goods').textContent = '¥' + goods.toLocaleString();
+  $('v_freight').textContent = '¥' + freight.toLocaleString();
+  $('v_samp').textContent = '¥' + samp.toLocaleString();
+  $('v_sold').textContent = soldCapped;
+  $('v_rev').textContent = '¥' + Math.round(rev).toLocaleString();
+  $('v_loss').textContent = '¥' + Math.round(Math.max(0, loss)).toLocaleString();
+  $('v_loss').style.color = 'var(--bad)';
+  const within2k = total <= 2000;
+  $('v_budgetNote').textContent = within2k
+    ? '✓ 预算控制在 2000 元极简验证区间内 —— 这是一次"输得起"的测试。'
+    : `当前预算已超出 2000 元基准（超出 ¥${Math.round(total-2000)}）——可先减量或换寄样置换渠道。`;
+  $('v_budgetNote').style.color = within2k ? 'var(--good)' : '#EF6C00';
+  const pass = rev >= total * 0.6;
+  $('formula4').innerHTML = `总预算 = 货值 ${goods} + 头程 ${freight} + 拍测 ${samp} = <b>¥${Math.round(total)}</b><br>预计回款 = 售出 ${soldCapped} 件 × $${priceUSD.toFixed(2)} × ${FX} × (1−佣金22%) = <b>¥${Math.round(rev)}</b>`;
+  $('advice4').innerHTML = `<b>验证判定</b><br>回款覆盖预算 ${total>0 ? Math.round(rev/total*100) : 0}% — ` +
+    (pass ? '<b style="color:var(--good)">达到翻单阈值（60%）：数据达标，立即翻单放大，同步让 SellerPilot.ai 重算备货量。</b>'
+          : '未达 60% 翻单阈值：复盘六因子中最短板（回到 Tab① 调参），换打法或果断放弃——损失已被控制在几千元内，而不是一柜货。');
+}
+
+/* 初始化 */
+recalc1(); recalc2(); recalc3(); recalc4();
+</script>
+</body>
+</html>
