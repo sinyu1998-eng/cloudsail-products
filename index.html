@@ -91,7 +91,8 @@ footer{border-top:1px solid var(--l);padding:22px 0 36px;color:var(--m);font-siz
 function cp(b){var v=b.getAttribute('data-u');var f=function(){var t=document.getElementById('toast');t.textContent='已复制：'+v;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1800)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(f,function(){fb(v,f)});else fb(v,f)}
 function fb(v,f){var i=document.createElement('textarea');i.value=v;document.body.appendChild(i);i.select();try{document.execCommand('copy');f()}catch(e){}document.body.removeChild(i)}
 </script>
-<!-- CPK v1.0.0 · Contact / Pay / Agent / A-B · 一处配置全站生效 -->
-<script src="https://sinyu1998-eng.github.io/pay/kit/config.js?v=1.0.0"></script>
-<script src="https://sinyu1998-eng.github.io/pay/kit/contact-pay-kit.js?v=1.0.0"></script>
+
+<!-- CPK v1.0.1 · Contact / Pay / Agent / A-B · 一处配置全站生效 -->
+<script src="https://sinyu1998-eng.github.io/pay/kit/config.js?v=1.0.1"></script>
+<script src="https://sinyu1998-eng.github.io/pay/kit/contact-pay-kit.js?v=1.0.1"></script>
 </body></html>
